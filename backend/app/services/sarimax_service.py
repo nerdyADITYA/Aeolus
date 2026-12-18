@@ -11,6 +11,7 @@ from typing import Callable
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 from app.core.metrics import Pred, score
@@ -37,30 +38,47 @@ def sarimax_fit(series: np.ndarray, cfg):
         return m.fit(disp=False, maxiter=80)
 
 
-def sarimax_roll(ed: EvalData, fitted, arr: np.ndarray, origins: np.ndarray) -> np.ndarray:
-    W = ed.cfg.sarimax_filter_days * 24
-    out = np.empty((len(origins), ed.H))
+def sarimax_roll(fitted, arr: np.ndarray, origins: np.ndarray, filter_days: int, H: int) -> np.ndarray:
+    W = filter_days * 24
+    out = np.empty((len(origins), H))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         for i, o in enumerate(origins):
             seg = arr[max(0, o - W + 1): o + 1]                  # only observations up to and including the origin
-            out[i] = fitted.apply(seg, refit=False).forecast(ed.H)
+            out[i] = fitted.apply(seg, refit=False).forecast(H)
     return out
 
 
-def sarimax_predict(ed: EvalData, cfg, fit_end: int, origins: np.ndarray, targets=("ws", "sin", "cos")) -> Pred:
-    """Estimate parameters on the window ending at `fit_end` (exclusive), then roll over `origins`."""
-    out: Pred = {}
-    for k in targets:
-        arr = ed.arrays[k]
-        fit_seg = arr[max(0, fit_end - ed.cfg.sarimax_fit_days * 24): fit_end]
-        fit_seg = pd.Series(fit_seg).interpolate(limit_direction="both").to_numpy()
-        out[k] = sarimax_roll(ed, sarimax_fit(fit_seg, cfg), arr, origins)
+def _fit_and_roll(arr, cfg, fit_end, origins, fit_days, filter_days, H) -> np.ndarray:
+    """Estimate parameters on the window ending at `fit_end` (exclusive), then roll over `origins`. Takes plain arrays only,
+    so it can run in a worker process without shipping the whole EvalData."""
+    fit_seg = pd.Series(arr[max(0, fit_end - fit_days * 24): fit_end]).interpolate(limit_direction="both").to_numpy()
+    return sarimax_roll(sarimax_fit(fit_seg, cfg), arr, origins, filter_days, H)
+
+
+def _jobs(ed: EvalData, cfg, fit_end: int, origins: np.ndarray, targets) -> list[tuple]:
+    return [(ed.arrays[k], cfg, fit_end, origins, ed.cfg.sarimax_fit_days, ed.cfg.sarimax_filter_days, ed.H) for k in targets]
+
+
+def _run(ed: EvalData, jobs: list[tuple]):
+    """Results of `jobs`, in order. Aditya: every (config, target) fit+roll is independent and SARIMAX is single-threaded, so with
+    cfg.workers > 1 they run in separate processes (statsmodels is deterministic, so results equal the serial ones)."""
+    if ed.cfg.workers <= 1 or len(jobs) == 1:
+        return (_fit_and_roll(*j) for j in jobs)                  # lazy, so the caller's progress updates stay per config
+    return iter(Parallel(n_jobs=min(ed.cfg.workers, len(jobs)), return_as="generator")(delayed(_fit_and_roll)(*j) for j in jobs))
+
+
+def _clip(out: Pred) -> Pred:
     if "ws" in out:
         out["ws"] = np.clip(out["ws"], 0, None)
     if "sin" in out:
         out["sin"], out["cos"] = np.clip(out["sin"], -1, 1), np.clip(out["cos"], -1, 1)
     return out
+
+
+def sarimax_predict(ed: EvalData, cfg, fit_end: int, origins: np.ndarray, targets=("ws", "sin", "cos")) -> Pred:
+    """Estimate parameters on the window ending at `fit_end` (exclusive), then roll over `origins`."""
+    return _clip(dict(zip(targets, _run(ed, _jobs(ed, cfg, fit_end, origins, targets)))))
 
 
 class SarimaxTuning:
@@ -71,9 +89,11 @@ class SarimaxTuning:
 def tune_sarimax(ed: EvalData, grid=None, progress: Callable[[str, float], None] | None = None) -> SarimaxTuning:
     """Score every config on the validation block (parameters fitted on data ending at val_start)."""
     grid = grid or SARIMAX_GRID
+    targets = ("ws", "sin", "cos")
+    results = _run(ed, [j for cfg in grid.values() for j in _jobs(ed, cfg, ed.val_start, ed.val_origins, targets)])
     rows, preds = [], {}
     for i, (name, cfg) in enumerate(grid.items()):
-        p = sarimax_predict(ed, cfg, ed.val_start, ed.val_origins)
+        p = _clip(dict(zip(targets, (next(results) for _ in targets))))
         s = score(ed, p, ed.val_origins)
         preds[name] = p
         rows.append({"config": name, "val_speed_RMSE": s.speed_RMSE.mean(), "val_speed_MAE": s.speed_MAE.mean(),
@@ -88,6 +108,7 @@ def tune_sarimax(ed: EvalData, grid=None, progress: Callable[[str, float], None]
 
 def backtest_sarimax(ed: EvalData, tuning: SarimaxTuning) -> Pred:
     """Held-out block: parameters fitted on data ending at test_start only."""
-    sp = sarimax_predict(ed, tuning.grid[tuning.best_speed], ed.test_start, ed.test_origins, targets=("ws",))
-    dp = sarimax_predict(ed, tuning.grid[tuning.best_dir], ed.test_start, ed.test_origins, targets=("sin", "cos"))
-    return {"ws": sp["ws"], "sin": dp["sin"], "cos": dp["cos"]}
+    jobs = (_jobs(ed, tuning.grid[tuning.best_speed], ed.test_start, ed.test_origins, ("ws",))
+            + _jobs(ed, tuning.grid[tuning.best_dir], ed.test_start, ed.test_origins, ("sin", "cos")))
+    ws, sn, cs = _run(ed, jobs)
+    return _clip({"ws": ws, "sin": sn, "cos": cs})

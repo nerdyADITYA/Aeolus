@@ -10,6 +10,7 @@ only for origins after its cutoff.
 from __future__ import annotations
 
 import importlib.util
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Callable
 
@@ -37,17 +38,17 @@ def model_name() -> str:
     return {"lightgbm": "LightGBM", "xgboost": "XGBoost"}.get(gbm_backend(), "HistGradientBoosting")
 
 
-def make_gbm(p: dict, seed: int = 42):
+def make_gbm(p: dict, seed: int = 42, n_jobs: int = -1):
     backend = gbm_backend()
     if backend == "lightgbm":
         import lightgbm as lgb
         return lgb.LGBMRegressor(n_estimators=p["n"], learning_rate=p["lr"], num_leaves=p["leaves"],
                                  min_child_samples=p["mcs"], subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
-                                 reg_lambda=1.0, random_state=seed, verbose=-1, n_jobs=-1)
+                                 reg_lambda=1.0, random_state=seed, verbose=-1, n_jobs=n_jobs)
     if backend == "xgboost":
         import xgboost as xgb
         return xgb.XGBRegressor(n_estimators=p["n"], learning_rate=p["lr"], max_depth=max(2, int(np.log2(p["leaves"]))),
-                                subsample=0.8, colsample_bytree=0.8, random_state=seed, n_jobs=-1)
+                                subsample=0.8, colsample_bytree=0.8, random_state=seed, n_jobs=n_jobs)
     from sklearn.ensemble import HistGradientBoostingRegressor
     return HistGradientBoostingRegressor(max_iter=p["n"], learning_rate=p["lr"], max_leaf_nodes=p["leaves"], random_state=seed)
 
@@ -58,19 +59,27 @@ def training_rows(cutoff: int, h: int) -> np.ndarray:
 
 
 def fit_gbm_set(ed: EvalData, cutoff: int, targets, p: dict, speed_delta: bool, seed: int = 42) -> dict:
-    models = {}
-    for k in targets:
+    parallel = ed.cfg.workers > 1
+
+    def fit_one(k, h):
         arr = ed.arrays[k]
-        for h in range(1, ed.H + 1):
-            rows = training_rows(cutoff, h)
-            y = arr[rows + h]
-            if k == "ws" and speed_delta:
-                y = y - ed.ws[rows]
-            good = ~np.isnan(y) & ~np.isnan(ed.ws[rows])
-            m = make_gbm(p, seed)
-            m.fit(ed.X[rows[good]], y[good])
-            models[(k, h)] = m
-    return models
+        rows = training_rows(cutoff, h)
+        y = arr[rows + h]
+        if k == "ws" and speed_delta:
+            y = y - ed.ws[rows]
+        good = ~np.isnan(y) & ~np.isnan(ed.ws[rows])
+        m = make_gbm(p, seed, n_jobs=1) if parallel else make_gbm(p, seed)
+        m.fit(ed.X[rows[good]], y[good])
+        return (k, h), m
+
+    jobs = [(k, h) for k in targets for h in range(1, ed.H + 1)]
+    if not parallel:
+        return dict(fit_one(*j) for j in jobs)
+    # Aditya: the models are independent and each fit is tiny (about 20k rows), so one thread per model scales far better than
+    # LightGBM's own multi-threading inside a single fit (LightGBM releases the GIL). Same data, params and seed; only the
+    # floating-point summation order of the histograms changes with the thread count, so results match to ~1e-4, not bit for bit.
+    with ThreadPoolExecutor(min(ed.cfg.workers, len(jobs))) as pool:
+        return dict(pool.map(lambda j: fit_one(*j), jobs))
 
 
 def predict_gbm_set(ed: EvalData, models: dict, origins: np.ndarray, targets, speed_delta: bool) -> Pred:

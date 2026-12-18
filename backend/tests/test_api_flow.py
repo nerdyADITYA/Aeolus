@@ -55,7 +55,7 @@ def client(tmp_path_factory):
     mp.setattr(settings, "data_dir", root / "data")
     mp.setattr(settings, "models_dir", root / "models")
     mp.setattr(settings, "reports_dir", root / "reports")
-    for k, v in dict(val_days=15, test_days=10, refit_days=5, min_history_hours=1000, rate_limit_per_min=0).items():
+    for k, v in dict(val_days=15, test_days=10, refit_days=5, min_history_hours=1000, rate_limit_per_min=0, parallel_workers=1).items():  # Aditya: serial, so tests do not spawn worker processes
         mp.setattr(settings, k, v)
     mp.setitem(pl.TUNING, "sarimax_grid", {k: SARIMAX_GRID[k] for k in ("(1,0,1) none", "(1,0,0)x(1,0,0,24)")})
     mp.setitem(pl.TUNING, "gbm_grid", {"small": dict(n=15, lr=0.2, leaves=4, mcs=20)})

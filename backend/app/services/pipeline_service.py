@@ -5,7 +5,9 @@ services (data, features, evaluation, forecast, turbine, direction) without chan
 """
 from __future__ import annotations
 
+import os
 import shutil
+import time
 from dataclasses import asdict
 from functools import lru_cache
 from pathlib import Path
@@ -44,9 +46,25 @@ TUNING = dict(sarimax_grid=None, gbm_grid=None)
 
 
 def eval_config(local_tz: str) -> EvalConfig:
+    # Aditya: parallel training (workers) makes setup faster without changing the models; settings.parallel_workers=1 turns it off.
+    workers = settings.parallel_workers or max(1, (os.cpu_count() or 2) - 1)
     return EvalConfig(forecast_hours=settings.forecast_hours, val_days=settings.val_days, test_days=settings.test_days,
                       origin_step_h=settings.origin_step_h, refit_days=settings.refit_days, dir_min_speed=settings.dir_min_speed,
-                      local_tz=local_tz, random_seed=settings.random_seed)
+                      local_tz=local_tz, random_seed=settings.random_seed, workers=workers)
+
+
+def _timed(progress):
+    """Wrap a progress callback so that the seconds spent in each stage are collected (Aditya: to see where setup time goes)."""
+    state = {"t": time.perf_counter(), "stage": None}
+    seconds: dict[str, float] = {}
+
+    def wrapped(message: str, fraction: float) -> None:
+        now = time.perf_counter()
+        if state["stage"]:
+            seconds[state["stage"]] = seconds.get(state["stage"], 0.0) + now - state["t"]
+        state["t"], state["stage"] = now, message.split(":")[0].split(" block ")[0]
+        progress(message, fraction)
+    return wrapped, seconds
 
 
 @lru_cache(maxsize=32)
@@ -98,6 +116,7 @@ def _map_eval_progress(base: float, span: float):
 
 def run_setup(progress) -> dict:
     """Job body: data -> evaluation (baselines, SARIMAX, LightGBM, backtest, selection) -> persist -> first forecast."""
+    progress, stage_seconds = _timed(progress)
     with session_scope() as db:
         site = db.get(Site, 1)
         tz = site.local_tz
@@ -114,8 +133,9 @@ def run_setup(progress) -> dict:
         with session_scope() as db:
             s = db.get(Site, 1)
             s.status, s.status_message, s.eval_stale = "ready", None, False
+        progress("Done", 1.0)                                              # closes the last timed stage
         return {"model": res.ml_name, "speed_winner": res.selection.speed_winner, "direction_winner": res.selection.dir_winner,
-                "latest_origin_utc": out["origin_utc"]}
+                "latest_origin_utc": out["origin_utc"], "stage_seconds": {k: round(v, 1) for k, v in stage_seconds.items()}}
     except Exception as exc:
         with session_scope() as db:
             s = db.get(Site, 1)

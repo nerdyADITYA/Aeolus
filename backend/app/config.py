@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     test_days: int = 150
     origin_step_h: int = 6
     refit_days: int = 30
+    # Aditya: speed-up of site setup. parallel_workers: 0 = all CPU cores but one (kept free for the UI/server), 1 = fully serial.
+    parallel_workers: int = 0
     dir_min_speed: float = 3.0
     random_seed: int = 42
 

@@ -25,6 +25,10 @@ class EvalConfig:
     leads_reported: tuple[int, ...] = (1, 6, 12, 24)
     sarimax_fit_days: int = 180
     sarimax_filter_days: int = 14
+    # Aditya: speed-up knob for site setup. The default keeps the original serial behaviour (what the parity tests
+    # check); the app turns it on in pipeline_service.eval_config(). `workers` > 1 trains the independent per-lead GBM models in
+    # threads and runs the SARIMAX fits/rolls in processes (same models, same results up to floating-point noise).
+    workers: int = 1
 
 
 @dataclass

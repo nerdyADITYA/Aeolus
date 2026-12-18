@@ -1,4 +1,6 @@
 """Fast unit tests for the Phase 2 services on a small synthetic series (the full notebook parity run is test_parity_slow.py)."""
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -138,3 +140,18 @@ def test_run_evaluation_end_to_end_small():
     assert set(res.selection.table.index) == {"speed", "direction"} and "Model-selection report" in res.report_md
     # the ML model should at least beat persistence on 24 h-ahead speed for a periodic, noisy series
     assert res.test_table.loc[res.ml_name, "MAE@24h"] < res.test_table.loc[bl.PERSISTENCE, "MAE@24h"] * 1.05
+
+
+# ------------------------------------------------------------------ faster setup must not change the results (Aditya)
+def test_parallel_training_gives_the_same_forecasts_as_serial():
+    """workers > 1 trains the GBM models in threads and the SARIMAX fits in processes; the numbers must not move beyond float noise."""
+    data = synthetic_clean()
+    serial = run_evaluation(data, CFG, sarimax_grid=TINY_SAR, gbm_grid=TINY_GBM)
+    parallel = run_evaluation(data, replace(CFG, workers=3), sarimax_grid=TINY_SAR, gbm_grid=TINY_GBM)
+    assert (serial.sarimax.best_speed, serial.sarimax.best_dir) == (parallel.sarimax.best_speed, parallel.sarimax.best_dir)
+    for model, preds in serial.test_res.items():
+        for k in ("ws", "sin", "cos"):
+            assert np.allclose(preds[k], parallel.test_res[model][k], atol=1e-6), f"{model}/{k} differs between serial and parallel"
+    for model, preds in serial.val_res.items():
+        for k in ("ws", "sin", "cos"):
+            assert np.allclose(preds[k], parallel.val_res[model][k], atol=1e-6), f"{model}/{k} (validation) differs"
