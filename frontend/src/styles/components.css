@@ -101,6 +101,25 @@
   text-transform: uppercase;
   margin-bottom: 6px;
 }
+/* Aditya: selects outside a .field (e.g. the forecast date on the 3D page) showed the plain browser look; give every select the same
+   surface, border, radius and focus ring as the form fields. .field select below still sets its own width and padding. */
+select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+select option {
+  background: var(--surface);
+  color: var(--text);
+}
 .field input,
 .field select {
   width: 100%;

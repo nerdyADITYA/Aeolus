@@ -5,11 +5,13 @@ import { fmtCoord, parseCoord } from '../../utils/format.js';
 import Field from '../common/Field.jsx';
 import ErrorBanner from '../common/ErrorBanner.jsx';
 import SiteMap from './SiteMap.jsx';
+import { SiteSelect, useDemoSites } from '../layout/SiteSwitcher.jsx';
 
 /** Coordinate entry + interactive map. Typing and clicking edit the same draft values. */
 export default function SitePanel() {
   const { site, startSetup, jobId, job, actionError, clearActionError } = useSite();
   const demo = useDemo(); // Aditya: the online demo cannot prepare sites
+  const demoSites = useDemoSites(); // Aditya: in the demo the Site name field becomes a picker of the prepared cities
   const configured = !!site?.configured;
   const busy = !!jobId && job?.status !== 'failed' && job?.status !== 'done';
 
@@ -83,9 +85,15 @@ export default function SitePanel() {
               aria-describedby={lonP.error ? 'lon-error' : undefined} onChange={(e) => { setLon(e.target.value); setTouched(true); }} />
           </Field>
         </div>
-        <Field id="name" label="Site name" error={touched && !name.trim() ? 'Required' : null}>
-          <input id="name" value={name} maxLength={120} disabled={busy} onChange={(e) => setName(e.target.value)} />
-        </Field>
+        {demoSites ? (
+          <Field id="demo-site" label="Site">
+            <SiteSelect id="demo-site" sites={demoSites} />
+          </Field>
+        ) : (
+          <Field id="name" label="Site name" error={touched && !name.trim() ? 'Required' : null}>
+            <input id="name" value={name} maxLength={120} disabled={busy} onChange={(e) => setName(e.target.value)} />
+          </Field>
+        )}
         <ErrorBanner error={actionError} onDismiss={clearActionError} />
         {confirming && (
           <div className="banner" role="alert">

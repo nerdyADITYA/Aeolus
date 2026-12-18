@@ -27,11 +27,12 @@ describe('demo site picker', () => {
       'GET /api/site': ({ url }) => readySite({ name: url.includes('site=surat') ? 'Surat' : 'Ahmedabad' }),
     });
     render(<App />);
-    const picker = await screen.findByRole('combobox', { name: /demo site/i });
+    const picker = await screen.findByRole('combobox', { name: 'Site' });   // replaces the Site name field in the form
     expect(picker).toHaveValue('ahmedabad');
     await userEvent.selectOptions(picker, 'surat');
     await waitFor(() => expect(fetchMock.calls.some((c) => c.path === '/api/site' && c.url.includes('site=surat'))).toBe(true));
-    expect(picker).toHaveValue('surat');
+    expect(await screen.findByRole('combobox', { name: 'Site' })).toHaveValue('surat');   // the page remounts on the new site
+    expect(screen.queryByRole('textbox', { name: 'Site name' })).toBeNull();
     expect(window.localStorage.getItem('aeolus.demoSite')).toBe('surat');
     expect(window.location.search).toBe('?site=surat');
   });

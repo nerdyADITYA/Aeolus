@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import PropTypes from 'prop-types';
 import { getSites } from '../../api/endpoints.js';
 import { setSiteSlug } from '../../api/client.js';
@@ -27,21 +28,24 @@ export function chooseSlug(slug) {
   } catch { /* the choice still applies for this visit */ }
 }
 
-/** Dropdown of the demo's prepared sites. Renders nothing outside the demo or when there is only one site. */
-export default function SiteSwitcher({ slug, onChange }) {
+// Aditya: App owns the chosen slug (changing it remounts the page); the picker in the site form reads and sets it through this context.
+export const SiteChoiceContext = createContext({ slug: null, choose: () => {} });
+
+/** The demo's prepared sites, or null outside the demo (or with only one site) so the normal Site name field is used. */
+export function useDemoSites() {
   const demo = useDemo();
   const { data: sites } = useApi(getSites, [], { enabled: demo });
-  if (!demo || !sites || sites.length < 2) return null;
+  return demo && sites && sites.length > 1 ? sites : null;
+}
+
+/** Dropdown of the demo's prepared sites; `id` ties it to its <label>. */
+export function SiteSelect({ id, sites }) {
+  const { slug, choose } = useContext(SiteChoiceContext);
   const current = sites.some((s) => s.slug === slug) ? slug : sites[0].slug;   // an unknown or missing slug means the default site
   return (
-    <div style={{ marginBottom: 12 }}>
-      <label>
-        Demo site{' '}
-        <select value={current} onChange={(e) => onChange(e.target.value)}>
-          {sites.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}
-        </select>
-      </label>
-    </div>
+    <select id={id} value={current} onChange={(e) => choose(e.target.value)}>
+      {sites.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}
+    </select>
   );
 }
-SiteSwitcher.propTypes = { slug: PropTypes.string, onChange: PropTypes.func.isRequired };
+SiteSelect.propTypes = { id: PropTypes.string.isRequired, sites: PropTypes.arrayOf(PropTypes.shape({ slug: PropTypes.string, name: PropTypes.string })).isRequired };
