@@ -122,7 +122,7 @@ On five months of test data (596 separate forecasts), our best model (**LightGBM
 13. DASHBOARD           charts, compass, tables, model report, comparison with Open-Meteo forecast
 ```
 
-Steps 1-8 happen **once** when you "Prepare site" (about 20 minutes: every site gets the full tuning search). Step 10 happens each time you ask for a forecast on a date. Steps 11-12 are instant and re-run whenever you change the turbine or yaw settings, without retraining.
+Steps 1-8 happen **once** when you "Prepare site" (about 5 to 10 minutes depending on your CPU: every site gets the full tuning search, and the model fits run in parallel). Step 10 happens each time you ask for a forecast on a date. Steps 11-12 are instant and re-run whenever you change the turbine or yaw settings, without retraining.
 
 ---
 
@@ -557,7 +557,7 @@ Stored run: Ahmedabad, made with an earlier **reduced search** (2 SARIMAX config
 
 **Against Open-Meteo at 24 h:** Open-Meteo is closer (0.83 vs 0.93 m/s; 15.2° vs 24.3°), significantly. Be upfront about this in the viva: the honest conclusion is "good, clearly better than simple methods, but a national-scale service is better still", with the reasons given in Step 19.
 
-Numbers shift slightly when you prepare a site on a later date because the data window moves. **Full** profile (8 SARIMAX configs, 3 LightGBM sizes) takes about 20 minutes and searches more thoroughly.
+Numbers shift slightly when you prepare a site on a later date because the data window moves. **Full** profile (8 SARIMAX configs, 3 LightGBM sizes) takes about 5 to 10 minutes on a multi-core PC and searches more thoroughly.
 
 ---
 
@@ -572,7 +572,7 @@ Numbers shift slightly when you prepare a site on a later date because the data 
                                                            +--> Open-Meteo (archive, previous runs), NREL turbine package
 ```
 
-Everything runs on **your PC only**. There is no login, no cloud, no deployment. The backend listens on `127.0.0.1` (this machine only).
+Everything runs on **your PC only**. There is no login and no cloud. The backend listens on `127.0.0.1` (this machine only). The one exception is the optional free read-only online demo (section 8), which is a separate deployment of the same code.
 
 ### Backend (Python, FastAPI)
 
@@ -587,7 +587,7 @@ Everything runs on **your PC only**. There is no login, no cloud, no deployment.
 
 **Key ideas**
 
-- **Single site.** The app manages one site at a time (a design decision for simplicity).
+- **Single site.** The app manages one site at a time (a design decision for simplicity). The online demo is the one exception: it serves five precomputed cities (`backend/seed/sites/<city>/`), chosen per request with `?site=<city>`, read-only.
 - **Jobs.** Setup, forecasting for a date, and data refresh take minutes, so they run as **background jobs** in one worker thread. The request returns immediately with a job id (HTTP 202); the page polls the job for a progress bar. If you reload the page, it picks the running job up again.
 - **Storage.** A SQLite database (`windkraft.db`) holds the site settings, dataset versions, model versions, stored forecasts and jobs. Files hold the raw CSV, the cleaned dataset (Parquet), JSON reports (`evaluation.json`, `direction.json`, `quality.json`), the backtest arrays, and trained model bundles.
 - **Safe model loading.** Trained models are saved with joblib and can only be loaded from the app's own models folder (loading arbitrary pickle files is a security risk). Only the latest 3 are kept.
@@ -605,7 +605,7 @@ Everything runs on **your PC only**. There is no login, no cloud, no deployment.
 
 ### API
 
-Interactive documentation of every route: **http://127.0.0.1:8100/docs** while the backend runs. Main routes: `PUT/GET/PATCH /api/site`, `GET/POST /api/site/forecast`, `GET /api/site/export`, `GET /api/site/models/report`, `GET /api/site/models/direction`, `GET /api/site/data/quality`, `GET /api/site/compare`, `GET /api/site/api-comparison`, `GET /api/turbines`, `GET /api/jobs/{id}`.
+Interactive documentation of every route: **http://127.0.0.1:8100/docs** while the backend runs. Main routes: `PUT/GET/PATCH /api/site`, `GET/POST /api/site/forecast`, `GET /api/site/export`, `GET /api/site/models/report`, `GET /api/site/models/direction`, `GET /api/site/data/quality`, `GET /api/site/compare`, `GET /api/site/api-comparison`, `GET /api/turbines`, `GET /api/jobs/{id}`. Online demo only: `GET /api/sites` (the list of prepared cities, for the site picker).
 
 ---
 
@@ -624,9 +624,9 @@ cd ..
 
 Open **http://localhost:5200** (backend on 8100; to use other ports run `.\start.ps1 -BackendPort 9000 -FrontendPort 9100`, and `.\stop.ps1` with the same values). Stop with `Ctrl+C` or `.\stop.ps1`. If PowerShell refuses to run the script: `powershell -ExecutionPolicy Bypass -File .\start.ps1`. Two-terminal alternative: backend `cd backend; python -m uvicorn app.main:app --host 127.0.0.1 --port 8100`, frontend `cd frontend; npm run dev`. The exact versions used in development are in `backend/requirements-tested.txt`.
 
-**First use:** press **Prepare site** (default coordinates are Ahmedabad; click the map or type others). Setup takes about 20 minutes because every site gets the full tuning search. Progress is shown live. When finished, the page fills with the forecast and reports, and everything is stored so the next start is instant.
+**First use:** press **Prepare site** (default coordinates are Ahmedabad; click the map or type others). Setup takes about 5 to 10 minutes depending on your CPU (4.7 minutes on a 14-thread laptop) because every site gets the full tuning search; the model fits run in parallel (`PARALLEL_WORKERS`). Progress is shown live. When finished, the page fills with the forecast and reports, and everything is stored so the next start is instant.
 
-**Deploying online (free tier):** the backend goes to Render (`render.yaml`) and the frontend to Vercel (`frontend/vercel.json`) as a read-only demo of five precomputed cities with a site picker (`backend/seed/`, built by `backend/scripts/build_seed.py`, switched on with `WINDKRAFT_DEMO_MODE`). The steps and risks are in `docs/DEPLOYMENT_PLAN.md`.
+**Deploying online (free tier):** the backend goes to Render (`render.yaml`) and the frontend to Vercel (`frontend/vercel.json`) as a read-only demo of five precomputed cities with a site picker (`backend/seed/`, built by `backend/scripts/build_seed.py`, switched on with `WINDKRAFT_DEMO_MODE`). A **Demo site** picker in the Site setup card switches between the cities. A GitHub Actions workflow (`.github/workflows/daily-update.yml`) runs every day, pulls the newest archive data, trains a fresh model for the new forecast date and commits the refreshed seed, so Render redeploys by itself (run it by hand from the Actions tab, or rebuild everything with `python scripts/build_seed.py --work <scratch folder>` from `backend/`). The forecast date trails today by about 5 days because the archive does. The steps and risks are in `docs/DEPLOYMENT_PLAN.md`.
 
 **Export the Open-Meteo forecast to Excel:** `python export_openmeteo_forecast.py` asks for a date and coordinates and writes an `.xlsx` (hourly speed, direction, compass point) using the same Previous Runs source as the comparison chart. Needs `requests`, `pandas`, `openpyxl`.
 
@@ -635,9 +635,9 @@ Open **http://localhost:5200** (backend on 8100; to use other ports run `.\start
 ## 9. Testing: how we know it is correct
 
 ```powershell
-cd backend ; python -m pytest                # 72 fast tests (about 90 s)
+cd backend ; python -m pytest                # 86 fast tests (about 1 minute)
 python -m pytest -m slow -s                  # 6 slow "parity" tests (about 11 min)
-cd ..\frontend ; npm test                    # 265 tests
+cd ..\frontend ; npm test                    # 273 tests
 npm run lint ; npm run build
 ```
 
@@ -962,8 +962,12 @@ backend/            FastAPI service, forecasting code, tests
                     direction, yaw, turbine/energy, forecast, comparison, pipeline
   app/core/         circular math, metrics, model registry, job runner, rate limit
   app/db/           SQLAlchemy models and sessions
-  tests/            72 fast tests + 6 slow notebook-parity tests
-frontend/           React app (JavaScript/JSX only), Vite, tests
+  tests/            86 fast tests + 6 slow notebook-parity tests
+  seed/             Online demo data: sites.json and sites/<city>/ (database + prepared files)
+  scripts/          build_seed.py: builds or daily-updates the demo seed
+frontend/           React app (JavaScript/JSX only), Vite, tests (vercel.json proxies /api to the backend online)
+.github/workflows/  daily-update.yml: scheduled refresh of the demo seed
+render.yaml         Render (free web service) blueprint for the online demo
 docs/               PROJECT_PLAN.md, DEMO_SCRIPT.md, design/ (HTML templates), legacy/
 outputs/            Notebook exports and sample data (used by the parity tests)
 wind_prediction_engine.ipynb   The research notebook the backend was ported from
@@ -993,7 +997,7 @@ $env:WINDKRAFT_TURBINE_NAME = "BAR_HighSP_5.0MW_134.9"
 | `ORIGIN_STEP_H` | 6 | Hours between forecast origins |
 | `REFIT_DAYS` | 30 | Retraining interval in the backtest |
 | `PARALLEL_WORKERS` | 0 | Threads/processes used to train models during setup (0 = all CPU cores but one, 1 = serial). Same models either way, up to floating-point noise |
-| `DEMO_MODE` | false | Read-only online demo: refuses every change and loads `backend/seed/` into an empty data folder on start |
+| `DEMO_MODE` | false | Read-only online demo: refuses every change, loads the prepared cities in `backend/seed/` into an empty data folder on start, and serves the one named by `?site=` |
 | `DIR_MIN_SPEED` | 3.0 | Minimum speed (m/s) for direction to count |
 | `MAX_INTERP_GAP_H` | 3 | Longest gap that is filled |
 | `YAW_DEADBAND_DEG` | 8 | Yaw deadband |
@@ -1010,7 +1014,7 @@ $env:WINDKRAFT_TURBINE_NAME = "BAR_HighSP_5.0MW_134.9"
 | Blank map | Map tiles need internet. Everything else still works. |
 | Setup fails at the download step | Open-Meteo unreachable or rate-limited. Check internet and press Replace site again. |
 | Model vs Open-Meteo shows an error | The Previous Runs API is unreachable. Press **Try again**. After updating the code, restart the backend (`.\stop.ps1`, then `.\start.ps1`) so it has the newest route. |
-| Setup is slow | Normal: the full tuning search takes about 20 minutes. Progress is shown; you may close and reopen the page. |
+| Setup is slow | Normal: the full tuning search takes about 5 to 10 minutes (longer on few CPU cores). Progress is shown; you may close and reopen the page. |
 | Want a fresh start | Stop the servers, delete `backend/data` and `backend/models`, start again. |
 | LightGBM will not install | The backend falls back to another gradient-boosting library automatically. |
 
