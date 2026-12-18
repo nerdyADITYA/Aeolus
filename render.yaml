@@ -1,0 +1,22 @@
+# Aditya: Render Blueprint for the Aeolus backend as a FREE, read-only demo (the frontend goes to Vercel, see frontend/vercel.json and
+# docs/DEPLOYMENT_PLAN.md). The free tier cannot train models or keep files, so the server only shows the precomputed site that is
+# committed in backend/seed.
+services:
+  - type: web
+    name: aeolus-api                      # the public URL is https://<name>.onrender.com; keep it in step with frontend/vercel.json
+    runtime: python
+    rootDir: backend
+    plan: free                            # 512 MB RAM, sleeps after ~15 min idle (the first request then takes about a minute)
+    # Aditya: pinned versions (the unpinned requirements.txt would install whatever is newest). Python 3.13 because turbine-models
+    # does not install on 3.14.
+    buildCommand: pip install -r requirements-tested.txt
+    # Aditya: one worker only (the job runner is a thread in the process); 0.0.0.0 so Render can reach it; --forwarded-allow-ips
+    # makes the per-IP rate limit see the real visitor address instead of Render's proxy.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      # Aditya: read-only demo: refuses every change and copies backend/seed into the (empty, temporary) data folder on start.
+      - key: WINDKRAFT_DEMO_MODE
+        value: "true"

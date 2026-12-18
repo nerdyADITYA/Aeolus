@@ -1,3 +1,4 @@
+import { useDemo } from '../../hooks/useDemo.js';
 import { useSite } from '../../state/SiteContext.jsx';
 import { fmtDate, fmtNumber, fmtUtc } from '../../utils/format.js';
 import Badge from '../common/Badge.jsx';
@@ -7,6 +8,7 @@ const STATUS = { ready: ['good', 'ready'], preparing: ['neutral', 'preparing'], 
 
 export default function SiteSummary() {
   const { site, loading, refresh, jobId } = useSite();
+  const demo = useDemo(); // Aditya: the online demo cannot pull new data
   if (loading && !site) {
     return (
       <div className="card stack">
@@ -49,7 +51,7 @@ export default function SiteSummary() {
       )}
       {site.status === 'ready' && (
         <div className="row">
-          <button type="button" className="btn" onClick={refresh} disabled={!!jobId}>Refresh data</button>
+          <button type="button" className="btn" onClick={refresh} disabled={demo || !!jobId} title={demo ? 'Switched off in the online demo' : undefined}>Refresh data</button>
           <span className="muted" style={{ fontSize: 12 }}>Pulls newer archive hours (it lags real time by about 5 days)</span>
         </div>
       )}

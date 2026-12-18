@@ -15,7 +15,4 @@ Ahmedabad
 lat = 23.022505
 lon = 72.571365
 
-
-NREL Api Key = "K9R1hL7DTUbqgpslWbIvNvgncQUXr2AneV6veGBc"
-
 21.215206,72.831062;21.125274,72.831062

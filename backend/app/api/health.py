@@ -18,4 +18,5 @@ def health() -> dict:
         "gbm_backend": "lightgbm" if importlib.util.find_spec("lightgbm") else "unavailable",
         "site_default": {"latitude": settings.latitude, "longitude": settings.longitude},
         "data_dir": str(settings.data_dir),
+        "demo": settings.demo_mode,                 # Aditya: lets the frontend show the demo notice and switch off the action buttons
     }

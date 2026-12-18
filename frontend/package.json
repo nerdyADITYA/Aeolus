@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "WindKraft dashboard (React, JavaScript/JSX only)",
+  "engines": { "node": "22.x" },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

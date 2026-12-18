@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getTurbines } from '../../api/endpoints.js';
 import { useApi } from '../../hooks/useApi.js';
+import { useDemo } from '../../hooks/useDemo.js';
 import { useSite } from '../../state/SiteContext.jsx';
 import { fmtMw } from '../../utils/format.js';
 import Field from '../common/Field.jsx';
@@ -12,6 +13,7 @@ const turbineLabel = (t) => `${t.name.replace(/_/g, ' ')} · ${fmtMw(t.rated_kw)
 /** Turbine and yaw settings. Applying them recalculates power, energy and yaw instantly: the wind model is not retrained. */
 export default function YawSettings() {
   const { site, applySettings, actionError, clearActionError, jobId } = useSite();
+  const demo = useDemo(); // Aditya: the online demo is read-only
   const { data: turbines, error, loading } = useApi((o) => getTurbines(site?.turbine?.group || 'onshore', o), [site?.turbine?.group]);
   const [turbine, setTurbine] = useState('');
   const [heading, setHeading] = useState('');
@@ -67,7 +69,7 @@ export default function YawSettings() {
       <ErrorBanner error={error} />
       <ErrorBanner error={actionError} onDismiss={clearActionError} />
       <div className="row">
-        <button type="submit" className="btn primary" disabled={!!headingErr || !!dbErr || !!jobId || !turbine}>Apply</button>
+        <button type="submit" className="btn primary" disabled={demo || !!headingErr || !!dbErr || !!jobId || !turbine} title={demo ? 'Switched off in the online demo' : undefined}>Apply</button>
         {saved && <span className="muted" role="status">Applied</span>}
       </div>
     </form>

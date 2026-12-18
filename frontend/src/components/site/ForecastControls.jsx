@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useDemo } from '../../hooks/useDemo.js';
 import { useSite, originToDate } from '../../state/SiteContext.jsx';
 import Field from '../common/Field.jsx';
 import ErrorBanner from '../common/ErrorBanner.jsx';
@@ -10,6 +11,7 @@ import { fmtDate } from '../../utils/format.js';
  */
 export default function ForecastControls() {
   const { site, selectedDate, setSelectedDate, runForecast, jobId, actionError, clearActionError } = useSite();
+  const demo = useDemo(); // Aditya: the online demo cannot run forecasts; stored ones can still be shown
   const range = site?.forecast_dates;
   const latest = range?.latest_date;
   const date = selectedDate || latest || '';
@@ -45,7 +47,7 @@ export default function ForecastControls() {
           onChange={(e) => setDraft(e.target.value)} />
       </Field>
       <div className="row">
-        <button type="button" className="btn primary" onClick={run} disabled={busy || !inRange}>
+        <button type="button" className="btn primary" onClick={run} disabled={demo || busy || !inRange} title={demo ? 'Switched off in the online demo' : undefined}>
           {isCached ? 'Re-run forecast' : 'Run forecast'}
         </button>
         {isCached && (

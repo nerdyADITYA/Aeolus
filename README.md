@@ -626,6 +626,8 @@ Open **http://localhost:5200** (backend on 8100; to use other ports run `.\start
 
 **First use:** press **Prepare site** (default coordinates are Ahmedabad; click the map or type others). Setup takes about 20 minutes because every site gets the full tuning search. Progress is shown live. When finished, the page fills with the forecast and reports, and everything is stored so the next start is instant.
 
+**Deploying online (free tier):** the backend goes to Render (`render.yaml`) and the frontend to Vercel (`frontend/vercel.json`) as a read-only demo of a precomputed site (`backend/seed/`, switched on with `WINDKRAFT_DEMO_MODE`). The steps and risks are in `docs/DEPLOYMENT_PLAN.md`.
+
 **Export the Open-Meteo forecast to Excel:** `python export_openmeteo_forecast.py` asks for a date and coordinates and writes an `.xlsx` (hourly speed, direction, compass point) using the same Previous Runs source as the comparison chart. Needs `requests`, `pandas`, `openpyxl`.
 
 ---
@@ -991,6 +993,7 @@ $env:WINDKRAFT_TURBINE_NAME = "BAR_HighSP_5.0MW_134.9"
 | `ORIGIN_STEP_H` | 6 | Hours between forecast origins |
 | `REFIT_DAYS` | 30 | Retraining interval in the backtest |
 | `PARALLEL_WORKERS` | 0 | Threads/processes used to train models during setup (0 = all CPU cores but one, 1 = serial). Same models either way, up to floating-point noise |
+| `DEMO_MODE` | false | Read-only online demo: refuses every change and loads `backend/seed/` into an empty data folder on start |
 | `DIR_MIN_SPEED` | 3.0 | Minimum speed (m/s) for direction to count |
 | `MAX_INTERP_GAP_H` | 3 | Longest gap that is filled |
 | `YAW_DEADBAND_DEG` | 8 | Yaw deadband |

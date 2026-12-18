@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDemo } from '../../hooks/useDemo.js';
 import { useSite } from '../../state/SiteContext.jsx';
 import { fmtCoord, parseCoord } from '../../utils/format.js';
 import Field from '../common/Field.jsx';
@@ -8,6 +9,7 @@ import SiteMap from './SiteMap.jsx';
 /** Coordinate entry + interactive map. Typing and clicking edit the same draft values. */
 export default function SitePanel() {
   const { site, startSetup, jobId, job, actionError, clearActionError } = useSite();
+  const demo = useDemo(); // Aditya: the online demo cannot prepare sites
   const configured = !!site?.configured;
   const busy = !!jobId && job?.status !== 'failed' && job?.status !== 'done';
 
@@ -90,7 +92,7 @@ export default function SitePanel() {
             Replacing the site discards its results{changedFromSaved ? ' (the location changed)' : ''}. Press the button again to confirm.
           </div>
         )}
-        <button type="submit" className="btn primary" disabled={busy || (touched && !valid)}>
+        <button type="submit" className="btn primary" disabled={demo || busy || (touched && !valid)} title={demo ? 'Switched off in the online demo' : undefined}>
           {busy ? 'Working…' : configured ? (confirming ? 'Confirm: replace site' : 'Replace site and re-run') : 'Prepare site'}
         </button>
       </form>

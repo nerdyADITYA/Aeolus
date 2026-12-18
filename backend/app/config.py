@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     api_host: str = "127.0.0.1"          # local only (plan section 3.7)
     api_port: int = 8100
     rate_limit_per_min: int = 60             # per-IP limit on PUT/POST/PATCH; 0 disables
+    # Aditya: read-only demo for free hosting (Render free tier cannot train models). When demo_mode is on, every request that would
+    # change something is refused, and an empty data_dir is filled from seed_dir (a site prepared on a normal machine, see core/demo.py).
+    demo_mode: bool = False
+    seed_dir: Path = BACKEND_ROOT / "seed"
 
     def ensure_dirs(self) -> None:
         for d in (self.data_dir, self.models_dir, self.reports_dir):

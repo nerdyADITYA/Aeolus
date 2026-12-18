@@ -8,6 +8,7 @@ from app import __version__
 from app.api import forecast, health, jobs, reports, site, turbines
 from app.api.deps import ApiError
 from app.config import settings
+from app.core.demo import DemoGuardMiddleware, seed_data_dir
 from app.core.jobs import JobConflict, runner
 from app.core.ratelimit import RateLimitMiddleware
 from app.db.session import init_db
@@ -20,6 +21,8 @@ from app.services.turbine_service import TurbineError
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings.ensure_dirs()
+    if settings.demo_mode:
+        seed_data_dir()                                  # Aditya: free hosting starts with an empty disk, so load the prepared demo site
     init_db(settings.data_dir / "windkraft.db")
     runner.start()
     yield
@@ -31,6 +34,7 @@ app = FastAPI(title="WindKraft API", version=__version__, lifespan=lifespan,
                           "Long operations (site setup, forecast for a date, data refresh) are jobs: POST returns 202 with a job id, "
                           "then poll GET /api/jobs/{id}.")
 app.add_middleware(RateLimitMiddleware)
+app.add_middleware(DemoGuardMiddleware)       # Aditya: refuses all changes when WINDKRAFT_DEMO_MODE is on
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST", "PUT", "PATCH"], allow_headers=["*"])
 for r in (health.router, site.router, jobs.router, forecast.router, reports.router, turbines.router):
     app.include_router(r)
