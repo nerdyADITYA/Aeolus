@@ -1,0 +1,32 @@
+[
+ {
+  "slug": "ahmedabad",
+  "name": "Ahmedabad",
+  "latitude": 23.0225,
+  "longitude": 72.5714
+ },
+ {
+  "slug": "vadodara",
+  "name": "Vadodara",
+  "latitude": 22.3072,
+  "longitude": 73.1812
+ },
+ {
+  "slug": "rajkot",
+  "name": "Rajkot",
+  "latitude": 22.3039,
+  "longitude": 70.8022
+ },
+ {
+  "slug": "surat",
+  "name": "Surat",
+  "latitude": 21.1702,
+  "longitude": 72.8311
+ },
+ {
+  "slug": "bhuj",
+  "name": "Bhuj",
+  "latitude": 23.242,
+  "longitude": 69.6669
+ }
+]

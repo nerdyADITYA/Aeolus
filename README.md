@@ -626,7 +626,7 @@ Open **http://localhost:5200** (backend on 8100; to use other ports run `.\start
 
 **First use:** press **Prepare site** (default coordinates are Ahmedabad; click the map or type others). Setup takes about 20 minutes because every site gets the full tuning search. Progress is shown live. When finished, the page fills with the forecast and reports, and everything is stored so the next start is instant.
 
-**Deploying online (free tier):** the backend goes to Render (`render.yaml`) and the frontend to Vercel (`frontend/vercel.json`) as a read-only demo of a precomputed site (`backend/seed/`, switched on with `WINDKRAFT_DEMO_MODE`). The steps and risks are in `docs/DEPLOYMENT_PLAN.md`.
+**Deploying online (free tier):** the backend goes to Render (`render.yaml`) and the frontend to Vercel (`frontend/vercel.json`) as a read-only demo of five precomputed cities with a site picker (`backend/seed/`, built by `backend/scripts/build_seed.py`, switched on with `WINDKRAFT_DEMO_MODE`). The steps and risks are in `docs/DEPLOYMENT_PLAN.md`.
 
 **Export the Open-Meteo forecast to Excel:** `python export_openmeteo_forecast.py` asks for a date and coordinates and writes an `.xlsx` (hourly speed, direction, compass point) using the same Previous Runs source as the comparison chart. Needs `requests`, `pandas`, `openpyxl`.
 

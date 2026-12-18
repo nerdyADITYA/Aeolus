@@ -24,10 +24,16 @@ export function formatDetail(detail) {
   return 'Unexpected error';
 }
 
+// Aditya: the online demo has several prepared sites. The chosen one travels as ?site=<slug> on every call (a query parameter, not a
+// header, so the plain-link Export downloads carry it too). null = the single-site install, nothing is added.
+let siteSlug = null;
+export const setSiteSlug = (slug) => { siteSlug = slug || null; };
+export const withSite = (url) => (siteSlug ? `${url}${url.includes('?') ? '&' : '?'}site=${encodeURIComponent(siteSlug)}` : url);
+
 export async function request(path, { method = 'GET', body, signal } = {}) {
   let res;
   try {
-    res = await fetch(path, {
+    res = await fetch(withSite(path), {
       method,
       headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,

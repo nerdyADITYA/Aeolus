@@ -1,0 +1,1106 @@
+{
+ "created_at": "2026-12-18T13:15:18",
+ "ml_name": "LightGBM",
+ "model_order": [
+  "Persistence",
+  "Seasonal naive (24h)",
+  "SARIMAX",
+  "LightGBM"
+ ],
+ "split": {
+  "train": [
+   "2023-12-13 00:00:00",
+   "2026-04-17 23:00:00"
+  ],
+  "validation": [
+   "2026-04-18 00:00:00",
+   "2026-07-16 23:00:00"
+  ],
+  "test": [
+   "2026-07-17 00:00:00",
+   "2026-12-13 23:00:00"
+  ],
+  "val_origins": 356,
+  "test_origins": 596
+ },
+ "config": {
+  "forecast_hours": 24,
+  "val_days": 90,
+  "test_days": 150,
+  "origin_step_h": 6,
+  "refit_days": 30,
+  "dir_min_speed": 3.0,
+  "local_tz": "Asia/Kolkata",
+  "random_seed": 42,
+  "leads_reported": [
+   1,
+   6,
+   12,
+   24
+  ],
+  "sarimax_fit_days": 180,
+  "sarimax_filter_days": 14,
+  "workers": 13
+ },
+ "test_table": [
+  {
+   "model": "Persistence",
+   "MAE@1h": 0.5001174497,
+   "MAE@6h": 1.0781543624,
+   "MAE@12h": 1.2109563758,
+   "MAE@24h": 1.0082885906,
+   "RMSE@1h": 0.7303280269,
+   "RMSE@6h": 1.4141682404,
+   "RMSE@12h": 1.5456219291,
+   "RMSE@24h": 1.3787469995,
+   "MAE_1-24h": 1.1340142617,
+   "RMSE_1-24h": 1.4664172697,
+   "dirMAE_fast@1h": 6.1721311475,
+   "dirMAE_fast@6h": 22.3816326531,
+   "dirMAE_fast@12h": 28.5448979592,
+   "dirMAE_fast@24h": 18.8346938776,
+   "dirMAE_all_1-24h": 27.524049217,
+   "dirMAE_fast_1-24h": 22.9143630237
+  },
+  {
+   "model": "Seasonal naive (24h)",
+   "MAE@1h": 1.0454194631,
+   "MAE@6h": 1.0104697987,
+   "MAE@12h": 1.0088758389,
+   "MAE@24h": 1.0082885906,
+   "RMSE@1h": 1.4560817262,
+   "RMSE@6h": 1.3807346551,
+   "RMSE@12h": 1.3787418275,
+   "RMSE@24h": 1.3787469995,
+   "MAE_1-24h": 1.018371085,
+   "RMSE_1-24h": 1.3740747117,
+   "dirMAE_fast@1h": 19.481557377,
+   "dirMAE_fast@6h": 18.6979591837,
+   "dirMAE_fast@12h": 18.8102040816,
+   "dirMAE_fast@24h": 18.8346938776,
+   "dirMAE_all_1-24h": 24.6240911633,
+   "dirMAE_fast_1-24h": 19.942888045
+  },
+  {
+   "model": "SARIMAX",
+   "MAE@1h": 0.49673959,
+   "MAE@6h": 0.9136066354,
+   "MAE@12h": 1.0216062007,
+   "MAE@24h": 1.0757807753,
+   "RMSE@1h": 0.7041648301,
+   "RMSE@6h": 1.1983963388,
+   "RMSE@12h": 1.315461409,
+   "RMSE@24h": 1.3788703079,
+   "MAE_1-24h": 0.9765371465,
+   "RMSE_1-24h": 1.2543503489,
+   "dirMAE_fast@1h": 6.9466174185,
+   "dirMAE_fast@6h": 18.5077165624,
+   "dirMAE_fast@12h": 22.2256736595,
+   "dirMAE_fast@24h": 23.6596715168,
+   "dirMAE_all_1-24h": 25.1713832232,
+   "dirMAE_fast_1-24h": 21.2314667993
+  },
+  {
+   "model": "LightGBM",
+   "MAE@1h": 0.4532652624,
+   "MAE@6h": 0.8282779181,
+   "MAE@12h": 0.8804782177,
+   "MAE@24h": 0.958049857,
+   "RMSE@1h": 0.6329491427,
+   "RMSE@6h": 1.0776503143,
+   "RMSE@12h": 1.1369858178,
+   "RMSE@24h": 1.2804283577,
+   "MAE_1-24h": 0.8646167323,
+   "RMSE_1-24h": 1.1268984204,
+   "dirMAE_fast@1h": 5.9316737421,
+   "dirMAE_fast@6h": 14.4162837167,
+   "dirMAE_fast@12h": 16.3030368181,
+   "dirMAE_fast@24h": 19.8406027539,
+   "dirMAE_all_1-24h": 20.5149844916,
+   "dirMAE_fast_1-24h": 16.3279378625
+  }
+ ],
+ "val_table": [
+  {
+   "model": "Persistence",
+   "MAE@1h": 0.4888483146,
+   "MAE@6h": 1.3571629213,
+   "MAE@12h": 1.6944662921,
+   "MAE@24h": 1.0584550562,
+   "RMSE@1h": 0.7539631246,
+   "RMSE@6h": 1.712689504,
+   "RMSE@12h": 1.9765925879,
+   "RMSE@24h": 1.4194071203,
+   "MAE_1-24h": 1.3253710206,
+   "RMSE_1-24h": 1.6518776107,
+   "dirMAE_fast@1h": 5.4574780059,
+   "dirMAE_fast@6h": 17.9273255814,
+   "dirMAE_fast@12h": 21.3779069767,
+   "dirMAE_fast@24h": 14.523255814,
+   "dirMAE_all_1-24h": 17.3707865169,
+   "dirMAE_fast_1-24h": 16.9670569458
+  },
+  {
+   "model": "Seasonal naive (24h)",
+   "MAE@1h": 1.0292134831,
+   "MAE@6h": 1.0483988764,
+   "MAE@12h": 1.0554775281,
+   "MAE@24h": 1.0584550562,
+   "RMSE@1h": 1.3619450731,
+   "RMSE@6h": 1.4116178263,
+   "RMSE@12h": 1.4181217797,
+   "RMSE@24h": 1.4194071203,
+   "MAE_1-24h": 1.0122237828,
+   "RMSE_1-24h": 1.3450524026,
+   "dirMAE_fast@1h": 13.8856304985,
+   "dirMAE_fast@6h": 14.4854651163,
+   "dirMAE_fast@12h": 14.4709302326,
+   "dirMAE_fast@24h": 14.523255814,
+   "dirMAE_all_1-24h": 14.4914559925,
+   "dirMAE_fast_1-24h": 14.0312676173
+  },
+  {
+   "model": "SARIMAX",
+   "MAE@1h": 0.5169672318,
+   "MAE@6h": 0.9668072512,
+   "MAE@12h": 1.0920852017,
+   "MAE@24h": 1.1609315129,
+   "RMSE@1h": 0.7380716324,
+   "RMSE@6h": 1.2382675068,
+   "RMSE@12h": 1.4056907071,
+   "RMSE@24h": 1.4801005127,
+   "MAE_1-24h": 1.0524823877,
+   "RMSE_1-24h": 1.3596971723,
+   "dirMAE_fast@1h": 5.9484692919,
+   "dirMAE_fast@6h": 21.4285036079,
+   "dirMAE_fast@12h": 31.4304075725,
+   "dirMAE_fast@24h": 44.4330658438,
+   "dirMAE_all_1-24h": 30.0463146684,
+   "dirMAE_fast_1-24h": 29.9110904757
+  },
+  {
+   "model": "LightGBM",
+   "MAE@1h": 0.4310109521,
+   "MAE@6h": 0.8619882693,
+   "MAE@12h": 0.926583837,
+   "MAE@24h": 0.9831238498,
+   "RMSE@1h": 0.6079451994,
+   "RMSE@6h": 1.0830159942,
+   "RMSE@12h": 1.2014788695,
+   "RMSE@24h": 1.2975730153,
+   "MAE_1-24h": 0.8697771557,
+   "RMSE_1-24h": 1.1163822658,
+   "dirMAE_fast@1h": 5.426163054,
+   "dirMAE_fast@6h": 12.2226630987,
+   "dirMAE_fast@12h": 12.9117175536,
+   "dirMAE_fast@24h": 13.887355721,
+   "dirMAE_all_1-24h": 12.2614186214,
+   "dirMAE_fast_1-24h": 11.8212262253
+  }
+ ],
+ "by_lead": {
+  "Persistence": [
+   {
+    "lead_h": 1,
+    "speed_MAE": 0.5001174497,
+    "speed_RMSE": 0.7303280269,
+    "dir_CMAE_all": 9.1812080537,
+    "dir_CMAE_fast": 6.1721311475
+   },
+   {
+    "lead_h": 2,
+    "speed_MAE": 0.7501845638,
+    "speed_RMSE": 0.9934550077,
+    "dir_CMAE_all": 15.2953020134,
+    "dir_CMAE_fast": 11.3059548255
+   },
+   {
+    "lead_h": 3,
+    "speed_MAE": 0.8938255034,
+    "speed_RMSE": 1.1628795837,
+    "dir_CMAE_all": 18.7902684564,
+    "dir_CMAE_fast": 14.6762295082
+   },
+   {
+    "lead_h": 4,
+    "speed_MAE": 1.0219966443,
+    "speed_RMSE": 1.3044991196,
+    "dir_CMAE_all": 21.9848993289,
+    "dir_CMAE_fast": 17.0591966173
+   },
+   {
+    "lead_h": 5,
+    "speed_MAE": 1.0408221477,
+    "speed_RMSE": 1.3474859141,
+    "dir_CMAE_all": 24.6761744966,
+    "dir_CMAE_fast": 19.5275423729
+   },
+   {
+    "lead_h": 6,
+    "speed_MAE": 1.0781543624,
+    "speed_RMSE": 1.4141682404,
+    "dir_CMAE_all": 27.3456375839,
+    "dir_CMAE_fast": 22.3816326531
+   },
+   {
+    "lead_h": 7,
+    "speed_MAE": 1.2224161074,
+    "speed_RMSE": 1.5886328595,
+    "dir_CMAE_all": 29.4832214765,
+    "dir_CMAE_fast": 23.8176229508
+   },
+   {
+    "lead_h": 8,
+    "speed_MAE": 1.2848657718,
+    "speed_RMSE": 1.6182594843,
+    "dir_CMAE_all": 29.9865771812,
+    "dir_CMAE_fast": 24.7515400411
+   },
+   {
+    "lead_h": 9,
+    "speed_MAE": 1.3214597315,
+    "speed_RMSE": 1.6619691462,
+    "dir_CMAE_all": 30.610738255,
+    "dir_CMAE_fast": 25.7192622951
+   },
+   {
+    "lead_h": 10,
+    "speed_MAE": 1.322114094,
+    "speed_RMSE": 1.6474696889,
+    "dir_CMAE_all": 30.9798657718,
+    "dir_CMAE_fast": 25.2642706131
+   },
+   {
+    "lead_h": 11,
+    "speed_MAE": 1.2641946309,
+    "speed_RMSE": 1.5828078016,
+    "dir_CMAE_all": 31.2751677852,
+    "dir_CMAE_fast": 26.4046610169
+   },
+   {
+    "lead_h": 12,
+    "speed_MAE": 1.2109563758,
+    "speed_RMSE": 1.5456219291,
+    "dir_CMAE_all": 32.8137583893,
+    "dir_CMAE_fast": 28.5448979592
+   },
+   {
+    "lead_h": 13,
+    "speed_MAE": 1.2552181208,
+    "speed_RMSE": 1.6253921055,
+    "dir_CMAE_all": 34.1929530201,
+    "dir_CMAE_fast": 28.9631147541
+   },
+   {
+    "lead_h": 14,
+    "speed_MAE": 1.2883892617,
+    "speed_RMSE": 1.6431952422,
+    "dir_CMAE_all": 34.3003355705,
+    "dir_CMAE_fast": 29.2854209446
+   },
+   {
+    "lead_h": 15,
+    "speed_MAE": 1.3006375839,
+    "speed_RMSE": 1.6674553615,
+    "dir_CMAE_all": 33.7583892617,
+    "dir_CMAE_fast": 28.5471311475
+   },
+   {
+    "lead_h": 16,
+    "speed_MAE": 1.2918288591,
+    "speed_RMSE": 1.6726455455,
+    "dir_CMAE_all": 32.4781879195,
+    "dir_CMAE_fast": 27.577167019
+   },
+   {
+    "lead_h": 17,
+    "speed_MAE": 1.2643120805,
+    "speed_RMSE": 1.6249875064,
+    "dir_CMAE_all": 31.4127516779,
+    "dir_CMAE_fast": 27.5063559322
+   },
+   {
+    "lead_h": 18,
+    "speed_MAE": 1.1954362416,
+    "speed_RMSE": 1.5492991488,
+    "dir_CMAE_all": 30.966442953,
+    "dir_CMAE_fast": 26.6551020408
+   },
+   {
+    "lead_h": 19,
+    "speed_MAE": 1.1894463087,
+    "speed_RMSE": 1.5791923537,
+    "dir_CMAE_all": 31.1140939597,
+    "dir_CMAE_fast": 26.2950819672
+   },
+   {
+    "lead_h": 20,
+    "speed_MAE": 1.1983557047,
+    "speed_RMSE": 1.5341181364,
+    "dir_CMAE_all": 29.1912751678,
+    "dir_CMAE_fast": 25.8973305955
+   },
+   {
+    "lead_h": 21,
+    "speed_MAE": 1.1527181208,
+    "speed_RMSE": 1.4833809785,
+    "dir_CMAE_all": 26.7869127517,
+    "dir_CMAE_fast": 23.4590163934
+   },
+   {
+    "lead_h": 22,
+    "speed_MAE": 1.1022651007,
+    "speed_RMSE": 1.4296226681,
+    "dir_CMAE_all": 25.3120805369,
+    "dir_CMAE_fast": 20.7040169133
+   },
+   {
+    "lead_h": 23,
+    "speed_MAE": 1.0583389262,
+    "speed_RMSE": 1.4084016239,
+    "dir_CMAE_all": 24.1073825503,
+    "dir_CMAE_fast": 20.5953389831
+   },
+   {
+    "lead_h": 24,
+    "speed_MAE": 1.0082885906,
+    "speed_RMSE": 1.3787469995,
+    "dir_CMAE_all": 24.533557047,
+    "dir_CMAE_fast": 18.8346938776
+   }
+  ],
+  "Seasonal naive (24h)": [
+   {
+    "lead_h": 1,
+    "speed_MAE": 1.0454194631,
+    "speed_RMSE": 1.4560817262,
+    "dir_CMAE_all": 26.0234899329,
+    "dir_CMAE_fast": 19.481557377
+   },
+   {
+    "lead_h": 2,
+    "speed_MAE": 1.0223825503,
+    "speed_RMSE": 1.3383998259,
+    "dir_CMAE_all": 25.1711409396,
+    "dir_CMAE_fast": 21.5030800821
+   },
+   {
+    "lead_h": 3,
+    "speed_MAE": 1.0209731544,
+    "speed_RMSE": 1.343530359,
+    "dir_CMAE_all": 24.4748322148,
+    "dir_CMAE_fast": 20.6823770492
+   },
+   {
+    "lead_h": 4,
+    "speed_MAE": 0.9868959732,
+    "speed_RMSE": 1.327949105,
+    "dir_CMAE_all": 23.6728187919,
+    "dir_CMAE_fast": 18.9513742072
+   },
+   {
+    "lead_h": 5,
+    "speed_MAE": 1.0233053691,
+    "speed_RMSE": 1.3980950007,
+    "dir_CMAE_all": 23.505033557,
+    "dir_CMAE_fast": 19.7542372881
+   },
+   {
+    "lead_h": 6,
+    "speed_MAE": 1.0104697987,
+    "speed_RMSE": 1.3807346551,
+    "dir_CMAE_all": 24.4211409396,
+    "dir_CMAE_fast": 18.6979591837
+   },
+   {
+    "lead_h": 7,
+    "speed_MAE": 1.0479530201,
+    "speed_RMSE": 1.4575686522,
+    "dir_CMAE_all": 26.1208053691,
+    "dir_CMAE_fast": 19.6004098361
+   },
+   {
+    "lead_h": 8,
+    "speed_MAE": 1.0243456376,
+    "speed_RMSE": 1.3395214136,
+    "dir_CMAE_all": 25.2432885906,
+    "dir_CMAE_fast": 21.59137577
+   },
+   {
+    "lead_h": 9,
+    "speed_MAE": 1.0246979866,
+    "speed_RMSE": 1.347295576,
+    "dir_CMAE_all": 24.5436241611,
+    "dir_CMAE_fast": 20.7663934426
+   },
+   {
+    "lead_h": 10,
+    "speed_MAE": 0.9891275168,
+    "speed_RMSE": 1.3299389399,
+    "dir_CMAE_all": 23.7483221477,
+    "dir_CMAE_fast": 19.0465116279
+   },
+   {
+    "lead_h": 11,
+    "speed_MAE": 1.0240939597,
+    "speed_RMSE": 1.3986730288,
+    "dir_CMAE_all": 23.5654362416,
+    "dir_CMAE_fast": 19.8305084746
+   },
+   {
+    "lead_h": 12,
+    "speed_MAE": 1.0088758389,
+    "speed_RMSE": 1.3787418275,
+    "dir_CMAE_all": 24.5134228188,
+    "dir_CMAE_fast": 18.8102040816
+   },
+   {
+    "lead_h": 13,
+    "speed_MAE": 1.0446308725,
+    "speed_RMSE": 1.4551049917,
+    "dir_CMAE_all": 26.1996644295,
+    "dir_CMAE_fast": 19.6967213115
+   },
+   {
+    "lead_h": 14,
+    "speed_MAE": 1.0236577181,
+    "speed_RMSE": 1.3388767455,
+    "dir_CMAE_all": 25.3104026846,
+    "dir_CMAE_fast": 21.6735112936
+   },
+   {
+    "lead_h": 15,
+    "speed_MAE": 1.0226174497,
+    "speed_RMSE": 1.3452711111,
+    "dir_CMAE_all": 24.5989932886,
+    "dir_CMAE_fast": 20.8340163934
+   },
+   {
+    "lead_h": 16,
+    "speed_MAE": 0.9862751678,
+    "speed_RMSE": 1.3280502437,
+    "dir_CMAE_all": 23.783557047,
+    "dir_CMAE_fast": 19.0909090909
+   },
+   {
+    "lead_h": 17,
+    "speed_MAE": 1.0238255034,
+    "speed_RMSE": 1.3985521036,
+    "dir_CMAE_all": 23.6157718121,
+    "dir_CMAE_fast": 19.8940677966
+   },
+   {
+    "lead_h": 18,
+    "speed_MAE": 1.0079530201,
+    "speed_RMSE": 1.3784841154,
+    "dir_CMAE_all": 24.5016778523,
+    "dir_CMAE_fast": 18.7959183673
+   },
+   {
+    "lead_h": 19,
+    "speed_MAE": 1.0406543624,
+    "speed_RMSE": 1.4496153737,
+    "dir_CMAE_all": 26.1929530201,
+    "dir_CMAE_fast": 19.6885245902
+   },
+   {
+    "lead_h": 20,
+    "speed_MAE": 1.0193120805,
+    "speed_RMSE": 1.3340481236,
+    "dir_CMAE_all": 25.2852348993,
+    "dir_CMAE_fast": 21.6427104723
+   },
+   {
+    "lead_h": 21,
+    "speed_MAE": 1.0210402685,
+    "speed_RMSE": 1.3439221873,
+    "dir_CMAE_all": 24.5889261745,
+    "dir_CMAE_fast": 20.8217213115
+   },
+   {
+    "lead_h": 22,
+    "speed_MAE": 0.9873993289,
+    "speed_RMSE": 1.329255923,
+    "dir_CMAE_all": 23.7667785235,
+    "dir_CMAE_fast": 19.0697674419
+   },
+   {
+    "lead_h": 23,
+    "speed_MAE": 1.0267114094,
+    "speed_RMSE": 1.4013350538,
+    "dir_CMAE_all": 23.5973154362,
+    "dir_CMAE_fast": 19.8707627119
+   },
+   {
+    "lead_h": 24,
+    "speed_MAE": 1.0082885906,
+    "speed_RMSE": 1.3787469995,
+    "dir_CMAE_all": 24.533557047,
+    "dir_CMAE_fast": 18.8346938776
+   }
+  ],
+  "SARIMAX": [
+   {
+    "lead_h": 1,
+    "speed_MAE": 0.49673959,
+    "speed_RMSE": 0.7041648301,
+    "dir_CMAE_all": 9.6313296101,
+    "dir_CMAE_fast": 6.9466174185
+   },
+   {
+    "lead_h": 2,
+    "speed_MAE": 0.6777796104,
+    "speed_RMSE": 0.8845551025,
+    "dir_CMAE_all": 15.6738832079,
+    "dir_CMAE_fast": 12.1520463533
+   },
+   {
+    "lead_h": 3,
+    "speed_MAE": 0.8008864489,
+    "speed_RMSE": 1.0245992299,
+    "dir_CMAE_all": 18.2737762505,
+    "dir_CMAE_fast": 14.6400499896
+   },
+   {
+    "lead_h": 4,
+    "speed_MAE": 0.8579827534,
+    "speed_RMSE": 1.1053878788,
+    "dir_CMAE_all": 19.9950683058,
+    "dir_CMAE_fast": 16.0288204283
+   },
+   {
+    "lead_h": 5,
+    "speed_MAE": 0.8851740628,
+    "speed_RMSE": 1.1490934599,
+    "dir_CMAE_all": 20.8481426434,
+    "dir_CMAE_fast": 16.6928910759
+   },
+   {
+    "lead_h": 6,
+    "speed_MAE": 0.9136066354,
+    "speed_RMSE": 1.1983963388,
+    "dir_CMAE_all": 23.5100056941,
+    "dir_CMAE_fast": 18.5077165624
+   },
+   {
+    "lead_h": 7,
+    "speed_MAE": 0.9849520617,
+    "speed_RMSE": 1.2856035384,
+    "dir_CMAE_all": 25.7941663671,
+    "dir_CMAE_fast": 20.2008249286
+   },
+   {
+    "lead_h": 8,
+    "speed_MAE": 0.9935804276,
+    "speed_RMSE": 1.2521530524,
+    "dir_CMAE_all": 26.3919476789,
+    "dir_CMAE_fast": 22.7976206553
+   },
+   {
+    "lead_h": 9,
+    "speed_MAE": 1.0183852019,
+    "speed_RMSE": 1.2866783782,
+    "dir_CMAE_all": 26.2092449538,
+    "dir_CMAE_fast": 22.9490073684
+   },
+   {
+    "lead_h": 10,
+    "speed_MAE": 1.0010551506,
+    "speed_RMSE": 1.2763475584,
+    "dir_CMAE_all": 25.474354967,
+    "dir_CMAE_fast": 21.5505464774
+   },
+   {
+    "lead_h": 11,
+    "speed_MAE": 1.0081125003,
+    "speed_RMSE": 1.2900815392,
+    "dir_CMAE_all": 25.446582078,
+    "dir_CMAE_fast": 21.4451675549
+   },
+   {
+    "lead_h": 12,
+    "speed_MAE": 1.0216062007,
+    "speed_RMSE": 1.315461409,
+    "dir_CMAE_all": 26.7745270973,
+    "dir_CMAE_fast": 22.2256736595
+   },
+   {
+    "lead_h": 13,
+    "speed_MAE": 1.0536746819,
+    "speed_RMSE": 1.371009024,
+    "dir_CMAE_all": 29.1253375135,
+    "dir_CMAE_fast": 23.6384459674
+   },
+   {
+    "lead_h": 14,
+    "speed_MAE": 1.0465818832,
+    "speed_RMSE": 1.3283688454,
+    "dir_CMAE_all": 29.2183960197,
+    "dir_CMAE_fast": 25.7960841013
+   },
+   {
+    "lead_h": 15,
+    "speed_MAE": 1.0668441089,
+    "speed_RMSE": 1.3506510867,
+    "dir_CMAE_all": 28.5341777046,
+    "dir_CMAE_fast": 25.7148431911
+   },
+   {
+    "lead_h": 16,
+    "speed_MAE": 1.0531130875,
+    "speed_RMSE": 1.3377522522,
+    "dir_CMAE_all": 27.2721211356,
+    "dir_CMAE_fast": 23.4441186352
+   },
+   {
+    "lead_h": 17,
+    "speed_MAE": 1.0477369172,
+    "speed_RMSE": 1.3465345136,
+    "dir_CMAE_all": 26.6736186965,
+    "dir_CMAE_fast": 23.0698838296
+   },
+   {
+    "lead_h": 18,
+    "speed_MAE": 1.060336217,
+    "speed_RMSE": 1.3624078617,
+    "dir_CMAE_all": 27.6173773417,
+    "dir_CMAE_fast": 23.2392973731
+   },
+   {
+    "lead_h": 19,
+    "speed_MAE": 1.0851454385,
+    "speed_RMSE": 1.407405062,
+    "dir_CMAE_all": 29.4020788806,
+    "dir_CMAE_fast": 24.3190593726
+   },
+   {
+    "lead_h": 20,
+    "speed_MAE": 1.0672161891,
+    "speed_RMSE": 1.3567535825,
+    "dir_CMAE_all": 29.6776073916,
+    "dir_CMAE_fast": 26.6052575608
+   },
+   {
+    "lead_h": 21,
+    "speed_MAE": 1.0856519648,
+    "speed_RMSE": 1.3710393155,
+    "dir_CMAE_all": 28.9321086641,
+    "dir_CMAE_fast": 26.0899006637
+   },
+   {
+    "lead_h": 22,
+    "speed_MAE": 1.0690303656,
+    "speed_RMSE": 1.3558297597,
+    "dir_CMAE_all": 27.9224700741,
+    "dir_CMAE_fast": 24.2298875347
+   },
+   {
+    "lead_h": 23,
+    "speed_MAE": 1.065919244,
+    "speed_RMSE": 1.3652644479,
+    "dir_CMAE_all": 27.3259873127,
+    "dir_CMAE_fast": 23.6117709646
+   },
+   {
+    "lead_h": 24,
+    "speed_MAE": 1.0757807753,
+    "speed_RMSE": 1.3788703079,
+    "dir_CMAE_all": 28.388887769,
+    "dir_CMAE_fast": 23.6596715168
+   }
+  ],
+  "LightGBM": [
+   {
+    "lead_h": 1,
+    "speed_MAE": 0.4532652624,
+    "speed_RMSE": 0.6329491427,
+    "dir_CMAE_all": 8.975818644,
+    "dir_CMAE_fast": 5.9316737421
+   },
+   {
+    "lead_h": 2,
+    "speed_MAE": 0.6298422618,
+    "speed_RMSE": 0.8061733475,
+    "dir_CMAE_all": 14.0260942437,
+    "dir_CMAE_fast": 10.36354453
+   },
+   {
+    "lead_h": 3,
+    "speed_MAE": 0.7274950318,
+    "speed_RMSE": 0.9229712347,
+    "dir_CMAE_all": 15.471907318,
+    "dir_CMAE_fast": 12.0293885736
+   },
+   {
+    "lead_h": 4,
+    "speed_MAE": 0.7746878543,
+    "speed_RMSE": 1.0127926292,
+    "dir_CMAE_all": 16.5088984184,
+    "dir_CMAE_fast": 12.4988166798
+   },
+   {
+    "lead_h": 5,
+    "speed_MAE": 0.7797013622,
+    "speed_RMSE": 1.0300095277,
+    "dir_CMAE_all": 17.0003251732,
+    "dir_CMAE_fast": 12.9470961795
+   },
+   {
+    "lead_h": 6,
+    "speed_MAE": 0.8282779181,
+    "speed_RMSE": 1.0776503143,
+    "dir_CMAE_all": 19.1217957343,
+    "dir_CMAE_fast": 14.4162837167
+   },
+   {
+    "lead_h": 7,
+    "speed_MAE": 0.8815579496,
+    "speed_RMSE": 1.1471624712,
+    "dir_CMAE_all": 21.1707353193,
+    "dir_CMAE_fast": 16.1647653923
+   },
+   {
+    "lead_h": 8,
+    "speed_MAE": 0.8984746349,
+    "speed_RMSE": 1.1262891226,
+    "dir_CMAE_all": 21.9630559766,
+    "dir_CMAE_fast": 17.8065344284
+   },
+   {
+    "lead_h": 9,
+    "speed_MAE": 0.910899592,
+    "speed_RMSE": 1.1583302051,
+    "dir_CMAE_all": 21.5983782255,
+    "dir_CMAE_fast": 17.8289090467
+   },
+   {
+    "lead_h": 10,
+    "speed_MAE": 0.9116137068,
+    "speed_RMSE": 1.1577539695,
+    "dir_CMAE_all": 20.924492267,
+    "dir_CMAE_fast": 16.2279111871
+   },
+   {
+    "lead_h": 11,
+    "speed_MAE": 0.874431139,
+    "speed_RMSE": 1.1224346354,
+    "dir_CMAE_all": 20.4096734703,
+    "dir_CMAE_fast": 16.293775356
+   },
+   {
+    "lead_h": 12,
+    "speed_MAE": 0.8804782177,
+    "speed_RMSE": 1.1369858178,
+    "dir_CMAE_all": 20.9265985628,
+    "dir_CMAE_fast": 16.3030368181
+   },
+   {
+    "lead_h": 13,
+    "speed_MAE": 0.9201911026,
+    "speed_RMSE": 1.2120149941,
+    "dir_CMAE_all": 22.7449493855,
+    "dir_CMAE_fast": 17.2792770006
+   },
+   {
+    "lead_h": 14,
+    "speed_MAE": 0.9181316928,
+    "speed_RMSE": 1.1590118995,
+    "dir_CMAE_all": 23.8088368731,
+    "dir_CMAE_fast": 19.3725168121
+   },
+   {
+    "lead_h": 15,
+    "speed_MAE": 0.942969591,
+    "speed_RMSE": 1.2171596579,
+    "dir_CMAE_all": 22.5889891308,
+    "dir_CMAE_fast": 18.6997159199
+   },
+   {
+    "lead_h": 16,
+    "speed_MAE": 0.9500354866,
+    "speed_RMSE": 1.2421872118,
+    "dir_CMAE_all": 21.5275835823,
+    "dir_CMAE_fast": 17.4408113432
+   },
+   {
+    "lead_h": 17,
+    "speed_MAE": 0.9276257936,
+    "speed_RMSE": 1.225717731,
+    "dir_CMAE_all": 21.1947874424,
+    "dir_CMAE_fast": 17.5867916346
+   },
+   {
+    "lead_h": 18,
+    "speed_MAE": 0.9283769904,
+    "speed_RMSE": 1.226596387,
+    "dir_CMAE_all": 21.8242583094,
+    "dir_CMAE_fast": 17.1990119987
+   },
+   {
+    "lead_h": 19,
+    "speed_MAE": 0.9268076406,
+    "speed_RMSE": 1.2515819866,
+    "dir_CMAE_all": 23.6539788899,
+    "dir_CMAE_fast": 18.1643064536
+   },
+   {
+    "lead_h": 20,
+    "speed_MAE": 0.9220657611,
+    "speed_RMSE": 1.2090927798,
+    "dir_CMAE_all": 23.6744718474,
+    "dir_CMAE_fast": 19.7882032352
+   },
+   {
+    "lead_h": 21,
+    "speed_MAE": 0.9334650139,
+    "speed_RMSE": 1.2208979629,
+    "dir_CMAE_all": 23.3364129024,
+    "dir_CMAE_fast": 19.7808124523
+   },
+   {
+    "lead_h": 22,
+    "speed_MAE": 0.9367350589,
+    "speed_RMSE": 1.2261803519,
+    "dir_CMAE_all": 22.5055073148,
+    "dir_CMAE_fast": 18.4930207543
+   },
+   {
+    "lead_h": 23,
+    "speed_MAE": 0.9356226573,
+    "speed_RMSE": 1.243190351,
+    "dir_CMAE_all": 22.8196007478,
+    "dir_CMAE_fast": 19.4137026924
+   },
+   {
+    "lead_h": 24,
+    "speed_MAE": 0.958049857,
+    "speed_RMSE": 1.2804283577,
+    "dir_CMAE_all": 24.5824780202,
+    "dir_CMAE_fast": 19.8406027539
+   }
+  ]
+ },
+ "selection": [
+  {
+   "target": "speed",
+   "metric": "RMSE_1-24h",
+   "winner": "LightGBM",
+   "winner_score": 1.1268984204,
+   "best_baseline": "Seasonal naive (24h)",
+   "baseline_score": 1.3740747117,
+   "improvement_%": 17.9885627223,
+   "mean_err_diff_vs_baseline_95%CI": "[-0.193, -0.111]",
+   "significantly_better": true
+  },
+  {
+   "target": "direction",
+   "metric": "dirMAE_fast_1-24h",
+   "winner": "LightGBM",
+   "winner_score": 16.3279378625,
+   "best_baseline": "Seasonal naive (24h)",
+   "baseline_score": 19.942888045,
+   "improvement_%": 18.1265129417,
+   "mean_err_diff_vs_baseline_95%CI": "[-5.109, -1.413]",
+   "significantly_better": true
+  }
+ ],
+ "criteria": [
+  {
+   "criterion": "speed winner (LightGBM) beats both baselines at 1 h",
+   "met": true
+  },
+  {
+   "criterion": "direction winner (LightGBM) beats both baselines at 1 h",
+   "met": true
+  },
+  {
+   "criterion": "speed winner (LightGBM) beats both baselines at 6 h",
+   "met": true
+  },
+  {
+   "criterion": "direction winner (LightGBM) beats both baselines at 6 h",
+   "met": true
+  },
+  {
+   "criterion": "speed winner (LightGBM) beats both baselines at 12 h",
+   "met": true
+  },
+  {
+   "criterion": "direction winner (LightGBM) beats both baselines at 12 h",
+   "met": true
+  },
+  {
+   "criterion": "speed winner (LightGBM) beats both baselines at 24 h",
+   "met": true
+  },
+  {
+   "criterion": "direction winner (LightGBM) beats both baselines at 24 h",
+   "met": false
+  },
+  {
+   "criterion": "scored on many forecast origins (n=596 >= 100)",
+   "met": true
+  },
+  {
+   "criterion": "direction error uses circular statistics",
+   "met": true
+  },
+  {
+   "criterion": "ML predictions do not use the Forecast API",
+   "met": true
+  }
+ ],
+ "details": {
+  "sarimax_speed": "(1,0,1)x(1,0,1,24) [orig]",
+  "sarimax_dir": "(1,0,1)x(1,0,1,24) [orig]",
+  "gbm_speed_cfg": "large",
+  "gbm_speed_delta": true,
+  "gbm_dir_cfg": "large"
+ },
+ "refit_log": [
+  {
+   "trained_through": "2026-07-17 00:00:00",
+   "n_origins_scored": 120
+  },
+  {
+   "trained_through": "2026-08-16 00:00:00",
+   "n_origins_scored": 120
+  },
+  {
+   "trained_through": "2026-09-15 00:00:00",
+   "n_origins_scored": 120
+  },
+  {
+   "trained_through": "2026-10-15 00:00:00",
+   "n_origins_scored": 120
+  },
+  {
+   "trained_through": "2026-11-14 00:00:00",
+   "n_origins_scored": 116
+  }
+ ],
+ "sarimax_tuning": [
+  {
+   "config": "(1,0,1) none",
+   "val_speed_RMSE": 1.9322916732,
+   "val_speed_MAE": 1.5320119924,
+   "val_dir_CMAE_fast": 39.5899328086
+  },
+  {
+   "config": "(2,0,1) none",
+   "val_speed_RMSE": 1.9202896841,
+   "val_speed_MAE": 1.5220154898,
+   "val_dir_CMAE_fast": 40.5428022353
+  },
+  {
+   "config": "(1,0,0)x(1,0,0,12)",
+   "val_speed_RMSE": 1.8393622219,
+   "val_speed_MAE": 1.4557480179,
+   "val_dir_CMAE_fast": 33.2278433186
+  },
+  {
+   "config": "(1,0,1)x(1,0,0,12)",
+   "val_speed_RMSE": 1.9391348565,
+   "val_speed_MAE": 1.537650909,
+   "val_dir_CMAE_fast": 39.5348965452
+  },
+  {
+   "config": "(1,0,0)x(1,0,0,24)",
+   "val_speed_RMSE": 1.4631657976,
+   "val_speed_MAE": 1.1544072206,
+   "val_dir_CMAE_fast": 30.2851884999
+  },
+  {
+   "config": "(2,0,1)x(1,0,0,24)",
+   "val_speed_RMSE": 1.5129353211,
+   "val_speed_MAE": 1.1955659723,
+   "val_dir_CMAE_fast": 36.1733316719
+  },
+  {
+   "config": "(1,0,1)x(1,0,0,24)",
+   "val_speed_RMSE": 1.5264962387,
+   "val_speed_MAE": 1.2068672778,
+   "val_dir_CMAE_fast": 35.6237235626
+  },
+  {
+   "config": "(1,0,1)x(1,0,1,24) [orig]",
+   "val_speed_RMSE": 1.3596971723,
+   "val_speed_MAE": 1.0524823877,
+   "val_dir_CMAE_fast": 29.9110904757
+  }
+ ],
+ "gbm_tuning": [
+  {
+   "target": "speed",
+   "config": "small",
+   "speed_delta": false,
+   "val_RMSE": 1.1447320954,
+   "val_MAE": 0.887079704
+  },
+  {
+   "target": "speed",
+   "config": "small",
+   "speed_delta": true,
+   "val_RMSE": 1.1392535048,
+   "val_MAE": 0.8825364532
+  },
+  {
+   "target": "direction",
+   "config": "small",
+   "speed_delta": null,
+   "val_RMSE": null,
+   "val_MAE": 11.8572170025
+  },
+  {
+   "target": "speed",
+   "config": "medium",
+   "speed_delta": false,
+   "val_RMSE": 1.147800268,
+   "val_MAE": 0.8882240843
+  },
+  {
+   "target": "speed",
+   "config": "medium",
+   "speed_delta": true,
+   "val_RMSE": 1.130779378,
+   "val_MAE": 0.8748412189
+  },
+  {
+   "target": "direction",
+   "config": "medium",
+   "speed_delta": null,
+   "val_RMSE": null,
+   "val_MAE": 11.8598432248
+  },
+  {
+   "target": "speed",
+   "config": "large",
+   "speed_delta": false,
+   "val_RMSE": 1.1462199149,
+   "val_MAE": 0.8869109728
+  },
+  {
+   "target": "speed",
+   "config": "large",
+   "speed_delta": true,
+   "val_RMSE": 1.1264494586,
+   "val_MAE": 0.8697771557
+  },
+  {
+   "target": "direction",
+   "config": "large",
+   "speed_delta": null,
+   "val_RMSE": null,
+   "val_MAE": 11.8237065199
+  }
+ ],
+ "report_md": "# Model-selection report\nData 2023-12-13 00:00:00 to 2026-12-13 23:00:00 UTC (26328 hourly rows).\nTuning (validation): 90 days. Held-out rolling backtest: 150 days, 596 forecast origins every 6 h, leads 1-24 h, ML retrained every 30 days.\n\n## Winners\n- Speed: **LightGBM** (mean RMSE 1-24 h 1.127 m/s vs Seasonal naive (24h) 1.374; 18.0% better; 95% CI of error difference [-0.193, -0.111]).\n- Direction: **LightGBM** (circular MAE, obs speed >= 3.0 m/s, 16.3 deg vs Seasonal naive (24h) 19.9 deg; 18.1% better; CI [-5.109, -1.413]).\n- SARIMAX settings chosen on validation: speed (1,0,1)x(1,0,1,24) [orig]; direction (1,0,1)x(1,0,1,24) [orig].\n- LightGBM settings chosen on validation: speed large (delta target=True); direction large.\n\n## Held-out metrics\n```\n                      MAE@1h  MAE@6h  MAE@12h  MAE@24h  RMSE@1h  RMSE@6h  RMSE@12h  RMSE@24h  MAE_1-24h  RMSE_1-24h  dirMAE_fast@1h  dirMAE_fast@6h  dirMAE_fast@12h  dirMAE_fast@24h  dirMAE_all_1-24h  dirMAE_fast_1-24h\nmodel                                                                                                                                                                                                                     \nPersistence            0.500   1.078    1.211    1.008    0.730    1.414     1.546     1.379      1.134       1.466           6.172          22.382           28.545           18.835            27.524             22.914\nSeasonal naive (24h)   1.045   1.010    1.009    1.008    1.456    1.381     1.379     1.379      1.018       1.374          19.482          18.698           18.810           18.835            24.624             19.943\nSARIMAX                0.497   0.914    1.022    1.076    0.704    1.198     1.315     1.379      0.977       1.254           6.947          18.508           22.226           23.660            25.171             21.231\nLightGBM               0.453   0.828    0.880    0.958    0.633    1.078     1.137     1.280      0.865       1.127           5.932          14.416           16.303           19.841            20.515             16.328\n```\n\nMetrics are computed against reanalysis values, not site anemometer data.\n",
+ "limitations": [
+  "Data are reanalysis (Open-Meteo archive, about 9-25 km grid) at 100 m, not a site sensor; errors measure agreement with that dataset.",
+  "The archive lags real time by several days, so a forecast covers the 24 h after the chosen start date, not necessarily after today.",
+  "Energy comes from a theoretical NREL power curve with no wake, availability, curtailment, turbulence, icing or air-density losses; no observed generation exists here, so energy accuracy against real output is not measured.",
+  "Direction below the speed threshold or with low confidence is not acted on; yaw output is advisory and no turbine commands are sent.",
+  "The Forecast API comparison uses the Previous Runs API; observed values come from the same model family as the API, which favours the API.",
+  "Backtest covers about 5 months, so seasonal coverage is limited; point forecasts only (no prediction intervals yet)."
+ ]
+}

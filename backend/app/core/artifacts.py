@@ -10,10 +10,12 @@ import numpy as np
 import pandas as pd
 
 from app.config import settings
+from app.core.demo import current_slug
 
 
 def site_dir() -> Path:
-    d = settings.data_dir / "site"
+    slug = current_slug.get()          # Aditya: in the multi-site demo each site has its own folder, chosen per request
+    d = settings.data_dir / "sites" / slug / "site" if slug else settings.data_dir / "site"
     d.mkdir(parents=True, exist_ok=True)
     return d
 

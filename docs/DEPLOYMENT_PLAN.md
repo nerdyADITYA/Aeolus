@@ -2,7 +2,7 @@
 
 **Target:** React frontend on **Vercel** (Hobby, free), FastAPI backend on **Render** (free web service). Nothing else.
 
-**What gets deployed is a read-only demo of a precomputed site.** Render's free tier (0.1 CPU, 512 MB RAM, no persistent disk, sleeps when idle) cannot train the models, so the site is prepared once on a normal machine and its data is committed in `backend/seed/`. The online server only shows it. A banner at the top of the page says so, and the buttons that would need training (Prepare site, Run forecast, Refresh data, Apply settings) are switched off.
+**What gets deployed is a read-only demo of a precomputed site.** Render's free tier (0.1 CPU, 512 MB RAM, no persistent disk, sleeps when idle) cannot train the models, so five Gujarat cities (Ahmedabad, Vadodara, Rajkot, Surat, Bhuj) are prepared once on a normal machine and their data is committed in `backend/seed/`; a **Demo site** dropdown at the top switches between them. The online server only shows it. A banner at the top of the page says so, and the buttons that would need training (Prepare site, Run forecast, Refresh data, Apply settings) are switched off.
 
 ## 1. How it works
 
@@ -19,7 +19,8 @@ Browser --> Vercel (static React build, vercel.json rewrite)
 | Piece | What it does |
 |---|---|
 | `WINDKRAFT_DEMO_MODE=true` | The backend refuses every `POST`, `PUT`, `PATCH` and `DELETE` with a 403 "read-only" message, copies `backend/seed/` into an empty data folder on start, and reports `demo: true` in `/api/health`. |
-| `backend/seed/` | The prepared site (database, cleaned data, reports, stored forecasts). Rebuilt on your own machine whenever you want fresher results (section 5). |
+| `backend/seed/` | `sites.json` (the list) and `sites/<city>/` (database, cleaned data, reports, stored forecasts for that city). Rebuilt on your own machine whenever you want fresher results (section 5). |
+| `?site=<city>` | Every API call from the page carries the chosen city; the backend reads that city's folder per request (unknown names fall back to the first city). `GET /api/sites` lists them. |
 | Frontend banner | Appears only when `/api/health` says `demo: true`: "Demo only. This live site shows a precomputed site ... deployed on the free tiers of Vercel and Render". |
 | `frontend/vercel.json` | Proxies `/api/*` to the Render URL, so the browser sees one origin (no CORS setup). |
 
@@ -57,13 +58,13 @@ Import the same repo (Add New > Project) with **Root Directory** `frontend`. The
 
 ## 5. Refreshing the demo data
 
-The demo shows the day it was prepared. To update it: on your own machine run the app normally (`.\start.ps1`), press **Prepare site**, and optionally run a few forecasts for other dates. Then replace `backend/seed/` with the contents of `backend/data/` (database and `site/` folder), commit and push. Render redeploys on its own.
+The demo shows the day it was prepared (the newest 5 days of the archive are left out on purpose, so the data ends about 5 days before the build). To update it, from `backend/` run `python scripts/build_seed.py --work <empty scratch folder>` (about 6 minutes per city, about 30 for all five; add city names such as `surat` to rebuild only those). It prepares each city with the real backend, stores forecasts for the latest date and 7 and 30 days earlier, and rewrites `backend/seed/`. Commit and push; Render redeploys on its own. To add a city, add a line to `CITIES` in that script.
 
 ## 6. Risks and limits
 
-- **Read-only on purpose.** Visitors cannot choose a location, turbine settings or new forecast dates; they can only open the stored forecasts.
+- **Read-only on purpose.** Visitors can pick one of the prepared cities, but cannot choose another location, turbine settings or new forecast dates; they can only open the stored forecasts.
 - **Committed secret.** `inputs.txt` is tracked in git and holds an NREL API key. Rotate it and remove the file **before** connecting a hosted repo; the old key stays in git history, so treat it as exposed.
-- **Seed contents.** `backend/seed/` is generated data (weather reanalysis for one location plus model results). Check you are happy to publish it before pushing.
+- **Seed contents.** `backend/seed/` is generated data (weather reanalysis for five locations plus model results). Check you are happy to publish it before pushing.
 - **Cold starts and the 512 MB limit.** Locally the demo server used about 280 MB after every read endpoint had been called once (Windows, Python 3.14), inside the 512 MB limit. It has not been measured on Render itself; if it restarts with an out-of-memory message in the logs, tell me.
 - **Open-Meteo comparison chart.** It calls Open-Meteo live from the server, so it needs outbound internet (Render allows it) and can show a message if Open-Meteo is slow.
 - **Going beyond a demo** (live setup and forecasts) needs a paid Render instance with a persistent disk (about 2 GB RAM and 1 CPU or more, and `WINDKRAFT_PARALLEL_WORKERS` set to the CPU count); remove `WINDKRAFT_DEMO_MODE` for that.

@@ -1,0 +1,128 @@
+{
+ "model": "LightGBM",
+ "conf_min": 0.65,
+ "dir_min_speed": 3.0,
+ "sweep": [
+  {
+   "R_threshold": 0.1,
+   "coverage_%": 99.9580536913,
+   "circ_MAE_kept_deg": 19.9351251317
+  },
+  {
+   "R_threshold": 0.2,
+   "coverage_%": 99.8042505593,
+   "circ_MAE_kept_deg": 19.8734930658
+  },
+  {
+   "R_threshold": 0.3,
+   "coverage_%": 99.3148769575,
+   "circ_MAE_kept_deg": 19.6255269416
+  },
+  {
+   "R_threshold": 0.4,
+   "coverage_%": 98.322147651,
+   "circ_MAE_kept_deg": 19.2570168671
+  },
+  {
+   "R_threshold": 0.5,
+   "coverage_%": 96.4205816555,
+   "circ_MAE_kept_deg": 18.7812360701
+  },
+  {
+   "R_threshold": 0.6,
+   "coverage_%": 92.0651565996,
+   "circ_MAE_kept_deg": 17.9414311764
+  },
+  {
+   "R_threshold": 0.65,
+   "coverage_%": 88.6814876957,
+   "circ_MAE_kept_deg": 17.2513936785
+  },
+  {
+   "R_threshold": 0.7,
+   "coverage_%": 84.3470357942,
+   "circ_MAE_kept_deg": 16.4099104049
+  },
+  {
+   "R_threshold": 0.8,
+   "coverage_%": 72.4832214765,
+   "circ_MAE_kept_deg": 14.3556757561
+  },
+  {
+   "R_threshold": 0.9,
+   "coverage_%": 48.245246085,
+   "circ_MAE_kept_deg": 12.1206185532
+  }
+ ],
+ "by_confidence": [
+  {
+   "R_bin": "(-0.001, 0.2]",
+   "count": 28,
+   "mean": 61.0382788733,
+   "median": 47.9729793264
+  },
+  {
+   "R_bin": "(0.2, 0.4]",
+   "count": 212,
+   "mean": 60.7702914515,
+   "median": 44.6012132346
+  },
+  {
+   "R_bin": "(0.4, 0.6]",
+   "count": 895,
+   "mean": 38.6145006235,
+   "median": 31.7146520324
+  },
+  {
+   "R_bin": "(0.6, 0.8]",
+   "count": 2801,
+   "mean": 31.214230961,
+   "median": 23.8190707064
+  },
+  {
+   "R_bin": "(0.8, 1.0]",
+   "count": 10368,
+   "mean": 14.3556757561,
+   "median": 10.1648638268
+  }
+ ],
+ "by_speed": [
+  {
+   "speed_bin": "(-0.001, 2.0]",
+   "count": 1100,
+   "mean": 47.6998385769,
+   "median": 37.0037000344
+  },
+  {
+   "speed_bin": "(2.0, 3.0]",
+   "count": 1507,
+   "mean": 31.0044319977,
+   "median": 22.7707391657
+  },
+  {
+   "speed_bin": "(3.0, 5.0]",
+   "count": 5283,
+   "mean": 20.4562709622,
+   "median": 15.0895541254
+  },
+  {
+   "speed_bin": "(5.0, 8.0]",
+   "count": 5628,
+   "mean": 12.3679350263,
+   "median": 8.816672569
+  },
+  {
+   "speed_bin": "(8.0, 100.0]",
+   "count": 786,
+   "mean": 10.8808391078,
+   "median": 7.2583910067
+  }
+ ],
+ "summary": {
+  "all hours": 19.95407290377501,
+  "obs speed >= 3.0 m/s": 15.963009285901009,
+  "R >= 0.65": 17.251393678513228,
+  "both": 14.838085523109557
+ },
+ "corr_R_error": -0.4622590213259684
+}

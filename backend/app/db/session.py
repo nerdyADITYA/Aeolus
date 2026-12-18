@@ -7,10 +7,13 @@ from typing import Iterator
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.config import settings
+from app.core.demo import current_slug
 from app.db.models import Base
 
 engine = None
 SessionLocal: sessionmaker | None = None
+_demo_sessions: dict[str, sessionmaker] = {}      # Aditya: one read-only session factory per demo site database, keyed by file path
 
 
 def init_db(db_path: Path | str) -> None:
@@ -32,11 +35,22 @@ def _drop_retired_columns() -> None:
             conn.execute(text("ALTER TABLE site DROP COLUMN profile"))
 
 
+def _session_factory() -> sessionmaker:
+    """The global database, or in the multi-site demo the database of the site this request asked for."""
+    slug = current_slug.get()
+    if slug is None:
+        return SessionLocal
+    db_path = str(settings.data_dir / "sites" / slug / "windkraft.db")
+    if db_path not in _demo_sessions:
+        _demo_sessions[db_path] = sessionmaker(create_engine(f"sqlite:///{db_path}", connect_args={"check_same_thread": False}), expire_on_commit=False)
+    return _demo_sessions[db_path]
+
+
 @contextmanager
 def session_scope() -> Iterator[Session]:
     if SessionLocal is None:
         raise RuntimeError("Database not initialised")
-    s = SessionLocal()
+    s = _session_factory()()
     try:
         yield s
         s.commit()
