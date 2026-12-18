@@ -1,0 +1,47 @@
+# Aditya: keeps the online demo's forecasts current without running anything by hand. Every day it pulls the newest archive data for each
+# demo city, trains a fresh model at the new cutoff, stores the forecast for the new date and commits backend/seed/. Render redeploys on
+# that push. "full" (manual run only) rebuilds every city from scratch, including the model evaluation; expect over an hour.
+name: Update demo data
+
+on:
+  schedule:
+    - cron: "30 3 * * *"          # 03:30 UTC every day (09:00 in India)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "update = new data + new forecast (minutes); full = rebuild every city (over an hour)"
+        type: choice
+        options: [update, full]
+        default: update
+
+permissions:
+  contents: write                  # to push the refreshed seed
+
+concurrency:
+  group: demo-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"      # turbine-models does not install on Python 3.14 yet
+          cache: pip
+          cache-dependency-path: backend/requirements-tested.txt
+      - name: Install dependencies
+        working-directory: backend
+        run: pip install -r requirements-tested.txt
+      - name: Update the seed
+        working-directory: backend
+        run: python scripts/build_seed.py --work "$RUNNER_TEMP/seed_work" ${{ inputs.mode != 'full' && '--update' || '' }}
+      - name: Commit and push if anything changed
+        if: ${{ !cancelled() }}      # cities that finished are kept even if another one failed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/seed
+          git diff --cached --quiet || { git commit -m "Daily demo data update"; git push; }

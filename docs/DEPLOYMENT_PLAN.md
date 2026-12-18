@@ -60,6 +60,12 @@ Import the same repo (Add New > Project) with **Root Directory** `frontend`. The
 
 The demo shows the day it was prepared (the newest 5 days of the archive are left out on purpose, so the data ends about 5 days before the build). To update it, from `backend/` run `python scripts/build_seed.py --work <empty scratch folder>` (about 6 minutes per city, about 30 for all five; add city names such as `surat` to rebuild only those). It prepares each city with the real backend, stores forecasts for the latest date and 7 and 30 days earlier, and rewrites `backend/seed/`. Commit and push; Render redeploys on its own. To add a city, add a line to `CITIES` in that script.
 
+### Automatic daily update
+
+`.github/workflows/daily-update.yml` (GitHub Actions, free) runs every day at 03:30 UTC. For each city it pulls the newest archive data, trains a fresh model with the new cutoff, stores the forecast for the newest forecast date and commits `backend/seed/`; Render then redeploys by itself. It uses `python scripts/build_seed.py --update`, which reuses each city's tuned settings and evaluation tables (about a minute per city) and keeps the 10 newest stored forecasts. The page shows an "evaluation stale" badge afterwards, because the data is newer than the evaluation; a full rebuild clears it. Run it by hand from the repo's **Actions** tab (**Run workflow**, mode `update` or `full`). The forecast date still trails today by about 5 days, because the archive does.
+
+Things to know: the workflow only runs once it is on GitHub's default branch; it needs the repo setting **Actions > Workflow permissions > Read and write**; a protected `main` branch would block its push; each day adds roughly 2-3 MB to the git history; Vercel also rebuilds on every push.
+
 ## 6. Risks and limits
 
 - **Read-only on purpose.** Visitors can pick one of the prepared cities, but cannot choose another location, turbine settings or new forecast dates; they can only open the stored forecasts.

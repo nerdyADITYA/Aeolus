@@ -3,12 +3,17 @@ then copy the result into seed/sites/<slug>/. Run from backend/:  python scripts
 
 Aditya: added so the demo's prepared sites can be rebuilt (e.g. to move the data date forward) with one command. Cities run one after
 another because site setup already uses every CPU core but one. Each takes about 6 minutes.
+
+--update (the daily scheduled job, .github/workflows/daily-update.yml): instead of a full rebuild, take each city's existing seed, pull the
+newer archive data and train a fresh model at the new cutoff for the new forecast date. The tuned settings and the evaluation tables are kept
+(they are only recomputed by a full rebuild), so a city takes about a minute, not six.
 """
-import argparse, datetime as dt, json, os, shutil, subprocess, sys, time, urllib.request
+import argparse, contextlib, datetime as dt, json, os, shutil, sqlite3, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
-SEED = BACKEND / "seed"
+SEED = BACKEND / "seed"      # --seed overrides it (used to test the update on a copy)
+KEEP_FORECASTS = 10          # --update keeps the newest stored forecasts per city, so the date chips do not grow forever
 PORT = 8198
 BASE = f"http://127.0.0.1:{PORT}"
 # the first city is the demo's default
@@ -38,10 +43,11 @@ def wait(job_id, label):
         time.sleep(5)
 
 
-def build(slug, name, lat, lon, work):
-    data = work / slug / "data"
-    env = {**os.environ, "WINDKRAFT_DATA_DIR": str(data), "WINDKRAFT_MODELS_DIR": str(work / slug / "models"),
-           "WINDKRAFT_REPORTS_DIR": str(work / slug / "reports"), "WINDKRAFT_DEMO_MODE": "false"}
+@contextlib.contextmanager
+def serve(data, work):
+    """The real backend (not demo mode) on `data`, stopped on exit."""
+    env = {**os.environ, "WINDKRAFT_DATA_DIR": str(data), "WINDKRAFT_MODELS_DIR": str(work / "models"),
+           "WINDKRAFT_REPORTS_DIR": str(work / "reports"), "WINDKRAFT_DEMO_MODE": "false"}
     p = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(PORT)], cwd=BACKEND, env=env,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -51,6 +57,26 @@ def build(slug, name, lat, lon, work):
                 break
             except Exception:
                 time.sleep(1)
+        yield
+    finally:
+        p.terminate()
+        p.wait(30)
+
+
+def publish(data, slug):
+    """Copy a prepared data folder into seed/sites/<slug>/ (replacing it)."""
+    out = SEED / "sites" / slug
+    shutil.rmtree(out, ignore_errors=True)
+    (out / "site").mkdir(parents=True)
+    shutil.copy2(data / "windkraft.db", out / "windkraft.db")
+    for f in (data / "site").iterdir():
+        if f.name not in SKIP:
+            shutil.copy2(f, out / "site" / f.name)
+
+
+def build(slug, name, lat, lon, work):
+    data = work / slug / "data"
+    with serve(data, work / slug):
         if not wait(call("PUT", "/api/site", {"latitude": lat, "longitude": lon, "name": name})["job"]["id"], f"{slug} setup"):
             return False
         latest = dt.date.fromisoformat(call("GET", "/api/site")["forecast_dates"]["latest_date"])
@@ -59,25 +85,40 @@ def build(slug, name, lat, lon, work):
             if not wait(call("POST", "/api/site/forecast", {"origin": d})["id"], f"{slug} forecast {d}"):
                 return False
         print(slug, "stored forecasts:", call("GET", "/api/site")["forecast_origins_cached"], flush=True)
-    finally:
-        p.terminate()
-        p.wait(30)
-    out = SEED / "sites" / slug
-    shutil.rmtree(out, ignore_errors=True)
-    (out / "site").mkdir(parents=True)
-    shutil.copy2(data / "windkraft.db", out / "windkraft.db")
-    for f in (data / "site").iterdir():
-        if f.name not in SKIP:
-            shutil.copy2(f, out / "site" / f.name)
+    publish(data, slug)
+    return True
+
+
+def update(slug, name, lat, lon, work):
+    """Pull newer data and store a forecast for the newest forecast date. Leaves the seed alone if nothing new is available."""
+    data = work / slug / "data"
+    shutil.rmtree(work / slug, ignore_errors=True)
+    shutil.copytree(SEED / "sites" / slug, data)
+    with serve(data, work / slug):
+        if not wait(call("POST", "/api/site/data/refresh")["id"], f"{slug} refresh"):
+            return False
+        dates = call("GET", "/api/site")["forecast_dates"]
+        if dates["latest_origin_utc"] in call("GET", "/api/site")["forecast_origins_cached"]:
+            print(slug, "no newer data than the seed; unchanged", flush=True)
+            return True
+        if not wait(call("POST", "/api/site/forecast", {"origin": dates["latest_date"]})["id"], f"{slug} forecast {dates['latest_date']}"):
+            return False
+    with sqlite3.connect(data / "windkraft.db") as db:        # the server is stopped, so the file is free to edit
+        db.execute("DELETE FROM forecast_run WHERE id NOT IN (SELECT id FROM forecast_run ORDER BY origin_utc DESC LIMIT ?)", (KEEP_FORECASTS,))
+    publish(data, slug)
     return True
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", required=True, type=Path, help="scratch folder for the temporary data (outside the repo)")
+    ap.add_argument("--update", action="store_true", help="daily update of the existing seed instead of a full rebuild")
+    ap.add_argument("--seed", type=Path, default=SEED, help="seed folder to read and write (default backend/seed)")
     ap.add_argument("slugs", nargs="*", help="only these cities (default: all)")
     a = ap.parse_args()
-    failed = [c[0] for c in CITIES if (not a.slugs or c[0] in a.slugs) and not build(*c, a.work)]
+    SEED = a.seed
+    job = update if a.update else build
+    failed = [c[0] for c in CITIES if (not a.slugs or c[0] in a.slugs) and not job(*c, a.work)]
     built = [c for c in CITIES if (SEED / "sites" / c[0] / "windkraft.db").exists()]
     SEED.mkdir(exist_ok=True)
     (SEED / "sites.json").write_text(json.dumps([{"slug": s, "name": n, "latitude": la, "longitude": lo} for s, n, la, lo in built], indent=1), encoding="utf-8")
