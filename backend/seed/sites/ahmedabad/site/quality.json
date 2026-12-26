@@ -40,15 +40,15 @@
   "shear_alpha_10_to_100m": 0.23995574701920028,
   "height_check": "variable=wind_speed_100m (100 m above ground, modelled). Median shear exponent 10->100 m = 0.24 (plausible 0.1-0.5: True)",
   "grid_cell_offset_km": 3.11,
-  "last_valid_timestamp_utc": "2026-12-20 23:00:00",
-  "data_age_days": 4.5,
+  "last_valid_timestamp_utc": "2026-12-21 23:00:00",
+  "data_age_days": 4.48,
   "trailing_null_hours": 0,
   "stale": false
  },
  "cleaning": {
   "rows": 26328,
-  "start_utc": "2023-12-20 00:00:00",
-  "end_utc": "2026-12-20 23:00:00",
+  "start_utc": "2023-12-21 00:00:00",
+  "end_utc": "2026-12-21 23:00:00",
   "interpolated_hours": 0,
   "remaining_missing_hours": 0,
   "remaining_gaps": 0
@@ -56,8 +56,8 @@
  "request": {
   "latitude": 23.0225,
   "longitude": 72.5714,
-  "start_date": "2023-12-20",
-  "end_date": "2026-12-20",
+  "start_date": "2023-12-21",
+  "end_date": "2026-12-21",
   "hourly": "wind_speed_100m,wind_direction_100m,wind_speed_10m,wind_direction_10m,temperature_2m,surface_pressure,relative_humidity_2m,cloud_cover",
   "timezone": "UTC",
   "wind_speed_unit": "ms"
@@ -71,5 +71,5 @@
   "passed": true,
   "rows_checked": 8
  },
- "fetched_at": "2026-12-25T10:56:33"
+ "fetched_at": "2026-12-26T10:28:29"
 }
